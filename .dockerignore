@@ -1,0 +1,14 @@
+*
+!Dockerfile
+!pyproject.toml
+!src/
+!src/**
+!data/
+!data/*.json
+!data/*.jsonl
+!artifacts/
+!artifacts/fraud.json
+!artifacts/comparison.json
+!web/
+!web/**
+**/__pycache__/
