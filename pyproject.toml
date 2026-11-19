@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dispute-agent-evals"
+version = "0.1.0"
+description = "Evidence-first card dispute triage and reproducible agent evaluation"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "pydantic>=2.10,<3",
+ "langgraph>=1,<2", "numpy>=1.26,<3", "scikit-learn>=1.5,<2", "xgboost>=3,<4",
+ "httpx>=0.28,<1", "redis>=5,<8", "opentelemetry-sdk>=1.30,<2",
+ "opentelemetry-exporter-otlp-proto-http>=1.30,<2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1", "mypy>=1.18,<2"]
+
+[project.scripts]
+dispute-evals = "dispute_evals.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+ignore_missing_imports = true
+

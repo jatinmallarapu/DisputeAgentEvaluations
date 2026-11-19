@@ -1,0 +1,12 @@
+{
+  "snapshot_id": "selected-public-rules-2026-11-19",
+  "scope": "Educational category mapping only; excludes filing rights, deadlines, regional and message-system exceptions.",
+  "sources": {
+    "visa": {"url": "https://corporate.visa.com/content/dam/VCOM/download/about-visa/visa-rules-public.pdf", "edition": "24 October 2026"},
+    "mastercard": {"url": "https://www.mastercard.us/content/dam/public/mastercardcom/na/global-site/documents/chargeback-guide.pdf", "edition": "13 May 2025 Merchant Edition"}
+  },
+  "mapping": {
+    "visa": {"unauthorized": "10.4", "not_received": "13.1", "duplicate": "12.6", "credit_not_processed": "13.6"},
+    "mastercard": {"unauthorized": "4837", "not_received": "4853", "duplicate": "4834", "credit_not_processed": "4853"}
+  }
+}

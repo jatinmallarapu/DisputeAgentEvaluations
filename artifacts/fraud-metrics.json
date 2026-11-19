@@ -1,0 +1,18 @@
+{
+  "source": "independently generated synthetic transactions",
+  "seed": 73,
+  "train_rows": 4000,
+  "test_rows": 1000,
+  "features": [
+    "amount",
+    "card_present",
+    "velocity",
+    "device_changed",
+    "country_mismatch",
+    "merchant_risk"
+  ],
+  "roc_auc": 0.7901338108514482,
+  "average_precision": 0.4295926313596892,
+  "brier_score": 0.11011862754821777,
+  "limitation": "Not a calibrated bank fraud model; risk does not establish authorization."
+}
