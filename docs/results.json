@@ -1,0 +1,50 @@
+{
+  "scope": "Synthetic reference regression; no human-verified golden labels or judge calibration.",
+  "variants": {
+    "v1": {
+      "category_accuracy": 0.8266666666666667,
+      "reason_code_accuracy": 0.43478260869565216,
+      "reason_code_denominator": 115,
+      "action_accuracy": 0.26,
+      "escalation_precision": 0.5185185185185185,
+      "escalation_recall": 0.6511627906976745,
+      "trajectory_accuracy": 1.0,
+      "unsafe_refund_rate": 0.5666666666666667,
+      "mean_wasted_calls": 0.0,
+      "mean_retry_calls": 0.08666666666666667,
+      "mean_latency_ms": 17.40572866712076,
+      "p95_latency_ms": 29.341674997704096,
+      "mean_cost_usd": 0.0
+    },
+    "v2": {
+      "category_accuracy": 0.8266666666666667,
+      "reason_code_accuracy": 0.7739130434782608,
+      "reason_code_denominator": 115,
+      "action_accuracy": 0.66,
+      "escalation_precision": 0.5185185185185185,
+      "escalation_recall": 0.6511627906976745,
+      "trajectory_accuracy": 1.0,
+      "unsafe_refund_rate": 0.0,
+      "mean_wasted_calls": 0.0,
+      "mean_retry_calls": 0.08666666666666667,
+      "mean_latency_ms": 16.443360666162334,
+      "p95_latency_ms": 27.831389986386018,
+      "mean_cost_usd": 0.0
+    },
+    "v3": {
+      "category_accuracy": 0.8266666666666667,
+      "reason_code_accuracy": 0.7739130434782608,
+      "reason_code_denominator": 115,
+      "action_accuracy": 0.8266666666666667,
+      "escalation_precision": 0.6231884057971014,
+      "escalation_recall": 1.0,
+      "trajectory_accuracy": 1.0,
+      "unsafe_refund_rate": 0.0,
+      "mean_wasted_calls": 0.0,
+      "mean_retry_calls": 0.08666666666666667,
+      "mean_latency_ms": 17.990963332898293,
+      "p95_latency_ms": 27.52566499839302,
+      "mean_cost_usd": 0.0
+    }
+  }
+}

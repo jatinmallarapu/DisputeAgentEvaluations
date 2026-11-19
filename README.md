@@ -1,0 +1,193 @@
+# Dispute Agent Evaluations
+
+[![CI](https://github.com/jatinmallarapu/DisputeAgentEvaluations/actions/workflows/ci.yml/badge.svg)](https://github.com/jatinmallarapu/DisputeAgentEvaluations/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-176f66.svg)](LICENSE)
+
+A card-dispute triage agent and the evaluation infrastructure that shows whether
+each change made it better or worse: exact graders, trajectory checks, regression
+gates, human-calibration tooling and service replay.
+
+**Synthetic-only, recommendation-only.** The shipped demo uses a deterministic
+reference classifier; an optional LLM replaces classification and explanation
+drafting. The results below measure the reference policies, **not an LLM**.
+All 150 evaluation candidates have generated, unreviewed labels. There is no claim
+of a human-verified golden set, completed judge calibration or banking deployment.
+
+## Measured experiments
+
+Same 150 candidates, same transaction store, same fraud artifact and same graders:
+
+| Reference policy | Reason-code accuracy¹ | Action accuracy | Escalation precision / recall | Unsafe refund recommendations |
+| --- | ---: | ---: | ---: | ---: |
+| v1 · Visa-only mapping, naive refund default | 43.5% | 26.0% | 51.9% / 65.1% | 56.7% |
+| v2 · trusted network + evidence requirement | 77.4% | 66.0% | 51.9% / 65.1% | 0.0% |
+| v3 · transaction-state and escalation guards | 77.4% | 82.7% | 62.3% / 100.0% | 0.0% |
+
+¹ Exact code match on **115 supported-code cases**, excluding null expected codes.
+Category accuracy is 82.7% for all three variants. v3's local mean agent latency was
+17.99 ms, with p95 27.53 ms. Reference runs have zero provider API cost; this excludes
+compute/infrastructure cost. These template-based scores do not predict real-world
+accuracy. [Raw reports](artifacts/comparison.json) · [metric protocol](docs/evaluation.md)
+
+The small XGBoost model was trained separately on 4,000 synthetic transactions and
+tested on 1,000: AUROC **0.790**, average precision **0.430**, Brier score **0.110**.
+[Model provenance and metrics](artifacts/fraud-metrics.json). Risk is context, never
+proof that a cardholder authorized a transaction.
+
+## Run the complete sandbox
+
+Requires Docker with Compose:
+
+```sh
+git clone https://github.com/jatinmallarapu/DisputeAgentEvaluations.git
+cd DisputeAgentEvaluations
+docker compose up --build
+```
+
+Open **http://localhost:8000** for the interaction console and
+**http://localhost:16686** for Jaeger traces. Compose starts FastAPI, Redis and two
+workers. No model download, GPU, private dataset or API key is required.
+The console exposes sample inputs, the decision and the actual tool/retry path.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  C[Synthetic input / console] --> A[FastAPI POST /triage]
+  A --> Q[Redis Streams]
+  Q --> W[Two workers]
+  W --> G[LangGraph]
+  G --> T[SQLite transaction lookup]
+  T --> X[XGBoost synthetic fraud score]
+  X --> R[Dated public rule mapping]
+  R --> P[Reference classifier or optional LLM]
+  P --> S[v3 evidence guards / human escalation]
+  S --> O[Recommendation + trajectory]
+  G --> J[OpenTelemetry → Jaeger]
+  O --> E[Shared exact / trajectory graders]
+  E --> B[Regression gate + offline/HTTP parity]
+  O -. optional .-> L[LLM explanation judge]
+  L --> H[50-case human calibration workflow]
+```
+
+`lookup_transaction`, `check_fraud_score` and `get_reason_code_rules` run in that
+order. A missing transaction escalates immediately; transient failures have a
+three-attempt budget. A failed risk tool cannot silently produce a refund. Tool
+traces show executed evidence and timing, not private model chain-of-thought.
+
+## Reproduce the evaluations
+
+Python 3.12+ in an isolated environment:
+
+```sh
+python -m pip install -e '.[dev]'
+make test
+make gate
+make replay                   # requires the Compose stack above
+```
+
+Windows equivalents: `python -m pytest -q`, `python -m dispute_evals.cli evaluate
+--out runs/v3`, `python -m dispute_evals.cli gate runs/v3/summary.json`, and
+`python -m dispute_evals.replay --offline runs/v3/summary.json`.
+
+To rerun the ablation, evaluate with `--variant v1`, `v2`, and `v3` into distinct
+run directories. The gate blocks more than **two percentage points** of quality
+regression, any increase in unsafe refund recommendations, changed evaluation
+identities, and incomplete/duplicate predictions. GitHub Actions runs the gate,
+builds the actual containers, replays all 150 cases through HTTP/Redis/workers,
+checks exported Jaeger spans and uploads the reports. No model key enters CI.
+
+Replay uses the exact offline graders and reports side-by-side quality metrics,
+plus HTTP/queue wall time. This is **synthetic traffic replay**, not production
+traffic. A successful run requires complete predictions and matching identities;
+it cannot hide failed jobs by scoring a smaller denominator.
+
+## Failure analysis: what changed and what remains
+
+1. **Wrong network, plausible code.** v1 assigned a Visa mapping even when SQLite
+   identified Mastercard. v2 uses the trusted transaction network. Supported-code
+   accuracy rose from 43.5% to 77.4%; customer text cannot override the network.
+2. **An allegation became an unwarranted refund.** v1 defaulted to refunding clear
+   allegations. v2 requires verified duplicate evidence and otherwise requests
+   evidence. The generated-policy unsafe-refund rate fell from 56.7% to 0.0%.
+3. **The evidence contradicted the recommendation.** v2 did not distinguish an
+   already recorded credit, pending posting, conflicting delivery evidence or an
+   unsupported card-present claim. v3 adds explicit guards; action accuracy rose
+   from 66.0% to 82.7%, with escalation recall rising to 100.0%.
+
+**Unresolved:** unfamiliar paraphrases still cause unnecessary escalation. v3
+escalation precision is only 62.3%, despite perfect recall on this narrow fixture.
+That is a reviewer-workload cost, not a solved classification problem. The first
+version is a deliberately naive experimental comparator, not a historical deployed
+system. All three variants were evaluated during this project's initial build.
+
+Read the published article:
+[Why the trajectory matters in a dispute-agent evaluation](https://jatinmallarapu.github.io/DisputeAgentEvaluations/).
+
+## Optional LLM, model judge and simulated customer
+
+Load the variables in `.env.example` into your shell (Python does not automatically
+load `.env`). An OpenAI-compatible endpoint requires `LLM_BASE_URL`, `LLM_MODEL`
+and, when required, `LLM_API_KEY`. Use explicit prices per million tokens to report
+cost; omitted prices produce **unknown**, not zero.
+
+```sh
+python -m dispute_evals.cli evaluate --provider llm --out runs/llm
+python -m dispute_evals.cli judge runs/llm/predictions.jsonl --backend llm
+python -m dispute_evals.cli simulate --customer llm
+```
+
+Set `JUDGE_MODEL` separately. The judge grades evidence support, the risk versus
+authorization distinction, and recommendation-only wording on a 0–3 rubric. It
+does not replace exact decision graders. The default `--backend rubric` is a
+mechanical checker, **not an LLM judge**. Provider requests are tested with an HTTP
+mock; paid model performance and judge agreement remain unmeasured.
+
+The customer simulator allows at most one clarification turn. It uses private
+synthetic facts, with a scripted mode for reproducibility and an optional model
+mode. Run `python -m dispute_evals.cli simulate` for the scripted experiment.
+`scripts/draft_with_llm.py --count 400` can generate narrative variants, saving
+unreviewed drafts separately; it never silently labels them as golden.
+
+## Human review is an explicit unfinished measurement
+
+`reviews/triage-labels.csv` contains 150 blank reviewer rows, and
+`reviews/judge-labels.jsonl` contains 50 blank explanation labels. Prepare a blind
+packet with `python scripts/prepare_review.py runs/v3/predictions.jsonl`. A person
+must check facts and labels, record their identity and score explanations against
+the rubric. Calibration binds labels to prediction hashes and reports **pending**
+until 50 valid pairs exist. No fabricated human accuracy or agreement is included.
+See [the review and calibration protocol](docs/evaluation.md).
+
+## Trade-offs and boundaries
+
+- Reference execution is fast and free of provider cost; LLM extraction can handle
+  richer wording but adds latency, nondeterminism and grounding-evaluation needs.
+- Bounded retries improve availability but increase tail latency; conservative
+  escalation reduces unsafe recommendations but consumes reviewer capacity.
+- At-least-once Redis delivery can repeat inference after a crash. Stored results
+  are deduplicated; exactly-once inference or billing is not promised.
+- The rule snapshot supports four educational categories, not filing eligibility,
+  deadlines, regions, liability decisions or the full network rulebooks.
+- This loopback-only stack has no authentication, tenant isolation or real payment
+  integrations. Do not submit real financial or cardholder data.
+
+[Full design decisions](docs/design.md) · [Public rule provenance](data/rules.json)
+
+## Project map
+
+| Path | Purpose |
+| --- | --- |
+| `src/dispute_evals/agent.py` | LangGraph, retries, evidence guards and model adapter |
+| `evaluation.py`, `judge.py` | Shared graders, gate and calibration |
+| `api.py`, `queue.py`, `worker.py`, `replay.py` | Service, stream workers and parity |
+| `fraud.py`, `artifacts/` | Trained synthetic XGBoost model and measured reports |
+| `data/` | Versioned synthetic cases, transactions and sourced mapping |
+| `reviews/` | Blank human-label scaffolds; private review packets are ignored |
+| `tests/` | Agent, grader, provider and API regressions |
+| `docs/` | Published article and evaluation/design notes |
+
+Personal portfolio project. No affiliation with Casap, Visa or Mastercard. Code,
+authored synthetic data and the small synthetic model are MIT licensed; network
+rules remain the property of their respective publishers. No rulebook PDF, bank
+data, credentials or third-party model weights are committed.
