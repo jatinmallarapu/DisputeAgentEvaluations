@@ -2,7 +2,7 @@
 
 No paid run has been triggered. The workflow runs only through workflow_dispatch.
 Open Actions → Manual model comparison → Run workflow; choose main and start with
-Gemini Flash Lite, prices 0.10 / 0.40 and case_limit 10. Inputs are validated against
+DeepSeek V4.1 Flash 1017, prices 0.02 / 0.20 and case_limit 10. Inputs are validated against
 the free live catalog before any paid request. No .env is created or read.
 
 The ten cases are a fixed balanced prefix (two per category), mixing template and
@@ -11,23 +11,31 @@ drafts. Smaller runs are pilots, not full-dataset scores. Every artifact include
 selected cases, predictions, summary, projection and cumulative spend. Missing
 provider usage is unknown, not zero; uncertain reservations remain charged to budget.
 
-## Versioned models and planning estimate (2026-12-01)
+## Approved models and planning estimate (2026-12-01)
 
-| Model ID | Input $/M | Output $/M | Reasoning | 10-case projection | 250-case projection |
-|---|---:|---:|---|---:|---:|
-| anthropic/claude-haiku-4.5 | 1.00 | 5.00 | none | $0.0200 | $0.5000 |
-| google/gemini-2.5-flash-lite | 0.10 | 0.40 | none | $0.0018 | $0.0450 |
-| deepseek/deepseek-chat-v3.1 | 0.25 | 0.95 | none | $0.0044 | $0.1100 |
-| anthropic/claude-sonnet-4.5 | 3.00 | 15.00 | none | $0.0600 | $1.5000 |
+| Model ID | Input $/M | Output $/M | Reasoning | Output allowance |
+|---|---:|---:|---|---:|
+| anthropic/claude-haiku-5.5 | 0.10 | 0.50 | none | 700 |
+| google/gemini-3.5-flash-lite | 0.30 | 2.50 | minimal (mandatory) | 2,048 |
+| deepseek/deepseek-v4.1-flash-1017 | 0.02 | 0.20 | none | 700 |
+| anthropic/claude-sonnet-5.5 | 2.00 | 10.00 | low (mandatory) | 4,096 |
 
-Source: https://openrouter.ai/api/v1/models. Canonical model versions and reasoning
-metadata are frozen in configs/actions-models.json; no latest alias is selected.
-The estimate assumes 1,000 input / 200 output tokens per invoked classification.
-All four full evaluations: $2.155. Fifty Sonnet judge calls at 1,500 input / 250 output
-add $0.4125: **$2.5675 projected total**, or **$2.5693 including a separate Flash Lite
-10-case pilot**. These are assumptions, not measured bills or guaranteed run times.
-Calls skipped by transaction/tool guards cost nothing. After the first pilot, compare
-actual model_attempt costs and token counts with projection.json before continuing.
+Source: https://openrouter.ai/api/v1/models. Canonical version slugs are frozen in
+configs/actions-models.json; no latest alias is selected. Models that do not support
+temperature omit it. Reasoning and output allowance are recorded per attempt.
+Reasoning exclusion hides traces; it does not disable thinking or its billing.
+
+Assume 1,000 input tokens per classification, 200 output tokens for reasoning-off
+models and 1,000 output tokens INCLUDING reasoning for mandatory-reasoning models.
+Across 250 cases per model: Haiku $0.050, Gemini $0.700, DeepSeek $0.015, Sonnet $3.000.
+Fifty Sonnet judge calls at 1,500 input / 1,000 output add $0.650. Total: **$4.415**;
+a separate 10-case DeepSeek pilot adds $0.0006, for **$4.4156 projected total**.
+These are unmeasured planning assumptions; the output allowances are caps rather
+than assumed output lengths. Unknown bills remain reserved and the shared $10 cap
+stops the next request before transmission when its reservation will not fit.
+
+Start with DeepSeek, 0.02 / 0.20, ten cases and v4. Wait for cost-audit.json before
+starting another manual run. No full study is triggered automatically.
 
 ## Shared spending boundary
 
@@ -38,7 +46,7 @@ competing writes. A failed write prevents the paid request. The $10 cap is cumul
 across runs and attempts; it does not reset when artifacts expire or a job fails.
 Do not delete or reset this branch. Unknown bills keep their full reservation.
 OpenRouter-reported usage.cost takes precedence over token estimates when present.
-Reasoning is explicitly disabled; provider routing requires parameter support and
+Reasoning uses the approved setting above; provider routing requires parameter support and
 caps token prices. A failed or malformed generation is still counted and billed.
 
 All later judge runs must use DISPUTE_SHARED_BUDGET=github, GH_TOKEN=github.token,
@@ -63,3 +71,22 @@ The README table includes category/action accuracy, unsafe refund rate, escalati
 recall, invalid-output rate, p50/p95 latency and USD per 1,000 cases. Only then write
 a two-to-three-sentence cost/quality conclusion with sample-size caveats. Judge
 calibration remains pending independent labels and a real Sonnet judge run.
+
+## Versioned clarification policy
+
+v4 is the manual comparison default. It inherits v3 transaction evidence guards and
+requires caller-confirmed issue selection before any refund recommendation. Customer
+text and model-generated fields cannot set this internal confirmation argument.
+The public demo queue does not expose confirmation, so eligible duplicate requests
+may escalate for clarification. This is a conservative policy with a measurable
+reviewer-workload cost, not a new claim of classification accuracy.
+
+The v3 baseline is preserved. A separate v4 baseline is created only with:
+
+```sh
+python -m dispute_evals.cli rebaseline runs/v4-study/template-v4/summary.json --baseline artifacts/v4-baseline.json --reason "Approved clarification boundary" --confirm
+```
+
+The command validates full predictions and data/code identities and records its
+reason and previous baseline hash. Evaluation and report collection never silently
+re-baseline. Human label verification remains pending.

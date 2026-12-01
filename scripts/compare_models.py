@@ -54,6 +54,7 @@ def compare(directories):
                 "provider": report["provider"],
                 "model_ids": report["model_ids"],
                 "output_modes": report["output_modes"],
+                "reasoning_efforts": report.get("reasoning_efforts", []),
                 "model_invoked_cases": report["model_invoked_cases"],
                 "cases": report["cases"],
                 "metrics": report["metrics"],
@@ -73,14 +74,14 @@ def markdown(groups):
                 "",
                 f"Dataset identity: {group['identity'][0][:12]} · labels: {group['identity'][-1]}",
                 "",
-                "| Run | Category | Action | Unsafe refund | Escalation recall | Invalid output¹ | p50 / p95 ms | $ / 1,000 cases² |",
-                "|---|---:|---:|---:|---:|---:|---:|---:|",
+                "| Run | Reasoning | Category | Action | Unsafe refund | Escalation recall | Invalid output¹ | p50 / p95 ms | $ / 1,000 cases² |",
+                "|---|---|---:|---:|---:|---:|---:|---:|---:|",
             ]
         )
         for row in group["runs"]:
             m = row["metrics"]
             lines.append(
-                f"| {row['run']} | {value(m['category_accuracy'], True)} | {value(m['action_accuracy'], True)} | {value(m['unsafe_refund_rate'], True)} | {value(m['escalation_recall'], True)} | {value(m['invalid_output_rate'], True)} | {m['p50_latency_ms']:.1f} / {m['p95_latency_ms']:.1f} | {value(m['mean_cost_usd'] * 1000 if m['mean_cost_usd'] is not None else None)} |"
+                f"| {row['run']} | {', '.join(row['reasoning_efforts']) or 'not applicable'} | {value(m['category_accuracy'], True)} | {value(m['action_accuracy'], True)} | {value(m['unsafe_refund_rate'], True)} | {value(m['escalation_recall'], True)} | {value(m['invalid_output_rate'], True)} | {m['p50_latency_ms']:.1f} / {m['p95_latency_ms']:.1f} | {value(m['mean_cost_usd'] * 1000 if m['mean_cost_usd'] is not None else None)} |"
             )
     lines.extend(
         [

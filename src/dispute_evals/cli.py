@@ -19,7 +19,7 @@ def main() -> None:
     sub.add_parser("setup")
     sub.add_parser("train")
     evaluate = sub.add_parser("evaluate")
-    evaluate.add_argument("--variant", choices=["v1", "v2", "v3"], default="v3")
+    evaluate.add_argument("--variant", choices=["v1", "v2", "v3", "v4"], default="v4")
     evaluate.add_argument(
         "--provider", choices=["reference", "keyword", "llm", "cascade"], default="reference"
     )
@@ -33,6 +33,11 @@ def main() -> None:
     check = sub.add_parser("gate")
     check.add_argument("candidate", type=Path)
     check.add_argument("--baseline", type=Path, default=Path("artifacts/baseline.json"))
+    rebaseline = sub.add_parser("rebaseline")
+    rebaseline.add_argument("candidate", type=Path)
+    rebaseline.add_argument("--baseline", type=Path, required=True)
+    rebaseline.add_argument("--reason", required=True)
+    rebaseline.add_argument("--confirm", action="store_true")
     grading = sub.add_parser("judge")
     grading.add_argument("predictions", type=Path)
     grading.add_argument("--backend", choices=["rubric", "llm"], default="rubric")
@@ -113,6 +118,11 @@ def main() -> None:
         print(
             json.dumps({key: value for key, value in report.items() if key != "scores"}, indent=2)
         )
+    elif args.command == "rebaseline":
+        from .rebaseline import freeze
+
+        freeze(args.candidate, args.baseline, args.reason, args.confirm)
+        print("Explicit regression baseline written; label review status unchanged")
     elif args.command == "gate":
         failures = gate(
             json.loads(args.baseline.read_text()), json.loads(args.candidate.read_text())

@@ -18,8 +18,10 @@ jobs:
       - run: make lint
       - run: make test
       - run: make gate
-      - run: python -m dispute_evals.cli evaluate --dataset data/holdout.jsonl --out runs/holdout
+      - run: python -m dispute_evals.cli evaluate --variant v3 --dataset data/holdout.jsonl --out runs/holdout
       - run: python scripts/check_holdout.py
+      - run: python -m dispute_evals.cli evaluate --variant v4 --out runs/v4
+      - run: python -m dispute_evals.cli gate runs/v4/summary.json --baseline artifacts/v4-baseline.json
       - run: docker compose up --build --detach
       - run: python scripts/wait_for_service.py
       - run: make replay

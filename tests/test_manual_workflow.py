@@ -80,14 +80,14 @@ def test_balanced_pilot_and_catalog_validation(monkeypatch, tmp_path):
     for key, value in {
         "LLM_API_KEY": "test-not-a-credential",
         "LLM_BASE_URL": "https://openrouter.ai/api/v1",
-        "INPUT_MODEL_ID": "google/gemini-2.5-flash-lite",
-        "INPUT_INPUT_PRICE": "0.10",
-        "INPUT_OUTPUT_PRICE": "0.40",
+        "INPUT_MODEL_ID": "deepseek/deepseek-v4.1-flash-1017",
+        "INPUT_INPUT_PRICE": "0.02",
+        "INPUT_OUTPUT_PRICE": "0.20",
         "INPUT_CASE_LIMIT": "10",
     }.items():
         monkeypatch.setenv(key, value)
     frozen = json.loads(Path("configs/actions-models.json").read_text(encoding="utf-8"))
-    chosen = next(m for m in frozen["models"] if m["id"] == "google/gemini-2.5-flash-lite")
+    chosen = next(m for m in frozen["models"] if m["id"] == "deepseek/deepseek-v4.1-flash-1017")
     import httpx
 
     transport = httpx.MockTransport(
@@ -99,7 +99,7 @@ def test_balanced_pilot_and_catalog_validation(monkeypatch, tmp_path):
                         "id": chosen["id"],
                         "canonical_slug": chosen["canonical_slug"],
                         "reasoning": {"mandatory": False},
-                        "pricing": {"prompt": "0.0000001", "completion": "0.0000004"},
+                        "pricing": {"prompt": "0.00000002", "completion": "0.0000002"},
                     }
                 ]
             },
@@ -115,3 +115,51 @@ def test_balanced_pilot_and_catalog_validation(monkeypatch, tmp_path):
     monkeypatch.setenv("INPUT_INPUT_PRICE", "0")
     with pytest.raises(ValueError, match="prices differ"):
         runner.prepare()
+
+
+def test_sonnet_low_reasoning_omits_unsupported_temperature(monkeypatch):
+    import httpx
+
+    from dispute_evals.provider import propose
+
+    monkeypatch.setenv("LLM_MODEL", "anthropic/claude-sonnet-5.5")
+    monkeypatch.setenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
+    monkeypatch.setenv("LLM_REASONING_EFFORT", "low")
+    monkeypatch.setenv("LLM_MAX_TOKENS", "4096")
+    monkeypatch.setenv("LLM_TEMPERATURE", "omit")
+    monkeypatch.setenv("INPUT_PRICE_PER_MILLION", "2")
+    monkeypatch.setenv("OUTPUT_PRICE_PER_MILLION", "10")
+
+    def respond(request):
+        body = json.loads(request.content)
+        assert "temperature" not in body
+        assert body["reasoning"] == {"effort": "low", "exclude": True}
+        assert body["max_tokens"] == 4096
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "category": "unclear",
+                                    "confidence": 0.5,
+                                    "explanation": "Needs clarification",
+                                }
+                            )
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 100, "completion_tokens": 1000, "cost": 0.0102},
+            },
+        )
+
+    original = httpx.Client
+    monkeypatch.setattr(
+        httpx, "Client", lambda **kw: original(transport=httpx.MockTransport(respond), **kw)
+    )
+    reply = propose("Please clarify the issue", {}, {})
+    assert reply.attempts[0].reasoning_effort == "low"
+    assert reply.attempts[0].max_tokens == 4096
+    assert reply.attempts[0].output_tokens == 1000

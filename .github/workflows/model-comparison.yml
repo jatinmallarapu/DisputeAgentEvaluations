@@ -5,17 +5,17 @@ on:
       model_id:
         description: Versioned OpenRouter model ID (see configs/actions-models.json)
         required: true
-        default: google/gemini-2.5-flash-lite
+        default: deepseek/deepseek-v4.1-flash-1017
         type: string
       input_price_per_million:
         description: USD per million input tokens
         required: true
-        default: '0.10'
+        default: '0.02'
         type: string
       output_price_per_million:
         description: USD per million output tokens
         required: true
-        default: '0.40'
+        default: '0.20'
         type: string
       case_limit:
         description: Total cases (10 for the first pilot; at most 250)
@@ -60,10 +60,9 @@ jobs:
           INPUT_PRICE_PER_MILLION: ${{ inputs.input_price_per_million }}
           OUTPUT_PRICE_PER_MILLION: ${{ inputs.output_price_per_million }}
           LLM_OUTPUT_MODE: json_schema
-          LLM_REASONING_EFFORT: none
           DISPUTE_SHARED_BUDGET: github
           GH_TOKEN: ${{ github.token }}
-        run: python -m dispute_evals.cli evaluate --provider llm --dataset runs/manual/cases.jsonl --budget-usd 10 --out runs/manual/evaluation
+        run: python -m dispute_evals.cli evaluate --variant v4 --provider llm --dataset runs/manual/cases.jsonl --budget-usd 10 --out runs/manual/evaluation
       - name: Compare recorded cost with projection
         if: always()
         run: |

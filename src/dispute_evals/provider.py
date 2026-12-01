@@ -31,6 +31,7 @@ class ModelConfig:
     output_price: float | None = None
     max_tokens: int = 700
     reasoning_effort: str | None = None
+    temperature: float | None = 0
 
     def __post_init__(self):
         url = urlsplit(self.base_url)
@@ -69,6 +70,10 @@ class ModelConfig:
             price("INPUT_PRICE_PER_MILLION"),
             price("OUTPUT_PRICE_PER_MILLION"),
             reasoning_effort=os.getenv(prefix + "LLM_REASONING_EFFORT"),
+            max_tokens=int(os.getenv(prefix + "LLM_MAX_TOKENS", "700")),
+            temperature=None
+            if os.getenv(prefix + "LLM_TEMPERATURE") == "omit"
+            else float(os.getenv(prefix + "LLM_TEMPERATURE", "0")),
         )
 
 
@@ -140,7 +145,7 @@ def request_structured(system, payload, config, schema=None):
             mode = "json_object"
         body = {
             "model": config.model,
-            "temperature": 0,
+            "temperature": config.temperature,
             "max_tokens": config.max_tokens,
             "response_format": response_format,
             "messages": [
@@ -148,6 +153,8 @@ def request_structured(system, payload, config, schema=None):
                 {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
             ],
         }
+        if config.temperature is None:
+            body.pop("temperature")
         if config.reasoning_effort is not None:
             body["reasoning"] = {"effort": config.reasoning_effort, "exclude": True}
             body["provider"] = {
@@ -161,6 +168,7 @@ def request_structured(system, payload, config, schema=None):
         reservation = budget.reserve(config, body) if budget else None
         started = time.perf_counter()
         attempt = ModelAttempt(model=config.model, output_mode=mode, status="provider_error")
+        attempt.max_tokens = config.max_tokens
         attempt.reasoning_effort = config.reasoning_effort
         attempt.input_price_per_million = config.input_price
         attempt.output_price_per_million = config.output_price

@@ -14,6 +14,11 @@ def configure(env, model, prefix=""):
         "LLM_MODEL": model["model"],
         "LLM_BASE_URL": model["base_url"],
         "LLM_OUTPUT_MODE": model["output_mode"],
+        "LLM_REASONING_EFFORT": model.get("reasoning_effort", "none"),
+        "LLM_MAX_TOKENS": str(model.get("max_tokens", 700)),
+        "LLM_TEMPERATURE": "omit"
+        if model.get("temperature") is None
+        else str(model["temperature"]),
         "INPUT_PRICE_PER_MILLION": str(model["input_price"]),
         "OUTPUT_PRICE_PER_MILLION": str(model["output_price"]),
     }
@@ -85,6 +90,8 @@ def main():
                 "-m",
                 "dispute_evals.cli",
                 "evaluate",
+                "--variant",
+                "v4",
                 "--provider",
                 job["provider"],
                 "--dataset",

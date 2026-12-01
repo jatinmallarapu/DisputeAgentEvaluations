@@ -37,8 +37,22 @@ def prepare():
         for a, b in zip((incoming, outgoing), prices, strict=True)
     ):
         raise ValueError("Input prices differ from live catalog; update inputs before spending")
-    if current.get("reasoning", {}).get("mandatory"):
-        raise ValueError("Reasoning can no longer be disabled; stop for review")
+    reasoning = current.get("reasoning") or {}
+    effort = selected["reasoning_effort"]
+    if (effort == "none" and reasoning.get("mandatory")) or (
+        reasoning.get("supported_efforts") and effort not in reasoning["supported_efforts"]
+    ):
+        raise ValueError("Approved reasoning setting no longer supported")
+    settings = {
+        "LLM_REASONING_EFFORT": effort,
+        "LLM_MAX_TOKENS": str(selected["max_tokens"]),
+        "LLM_TEMPERATURE": "omit"
+        if selected["temperature"] is None
+        else str(selected["temperature"]),
+    }
+    if os.getenv("GITHUB_ENV"):
+        with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as target:
+            target.write("".join(f"{k}={v}\n" for k, v in settings.items()))
     limit = int(os.environ["INPUT_CASE_LIMIT"])
     if not 1 <= limit <= 250:
         raise ValueError("case_limit must be between 1 and 250")
@@ -74,13 +88,18 @@ def prepare():
     manifest = {
         "model_id": model,
         "canonical_slug": selected["canonical_slug"],
-        "reasoning_effort": "none",
+        "variant": "v4",
+        "reasoning_effort": effort,
+        "max_tokens": selected["max_tokens"],
+        "temperature": selected["temperature"],
         "input_price_per_million": incoming,
         "output_price_per_million": outgoing,
         "case_limit": limit,
         "case_ids": [r["input"]["case_id"] for r in rows[:limit]],
-        "projected_cost_usd": limit * (1000 * incoming + 200 * outgoing) / 1e6,
-        "projection_assumption": "1000 input / 200 output tokens per model-invoked case; unmeasured",
+        "projected_cost_usd": limit
+        * (1000 * incoming + (200 if effort == "none" else 1000) * outgoing)
+        / 1e6,
+        "projection_assumption": "1000 input; 200 output with reasoning off, 1000 including reasoning otherwise; unmeasured",
     }
     (out / "projection.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps(manifest, indent=2))

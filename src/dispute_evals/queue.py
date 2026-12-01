@@ -18,7 +18,7 @@ TTL = 86400
 
 class Job(BaseModel):
     input: Input
-    variant: Literal["v1", "v2", "v3"] = "v3"
+    variant: Literal["v1", "v2", "v3", "v4"] = "v3"
     provider: Literal["reference", "llm"] = "reference"
     fault: Literal["none", "lookup_once", "risk_always"] = "none"
 

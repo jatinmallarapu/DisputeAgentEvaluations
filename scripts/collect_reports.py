@@ -9,9 +9,7 @@ reports = {v: json.loads(Path("runs", v, "summary.json").read_text()) for v in [
 for report in reports.values():
     assert report["dataset_sha256"] == fingerprint(Path("data/cases.jsonl"))
     assert report["cases"] == len(cases())
-Path("artifacts/baseline.json").write_text(
-    json.dumps(reports["v3"], indent=2) + "\n", encoding="utf-8"
-)
+# Baselines are written only by the explicit dispute-evals rebaseline command.
 Path("artifacts/comparison.json").write_text(
     json.dumps(
         {

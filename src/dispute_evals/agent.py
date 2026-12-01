@@ -49,11 +49,21 @@ class Agent:
         self.rules = json.loads(Path("data/rules.json").read_text())
 
     def run(
-        self, item: Input, variant: str = "v3", backend: str = "reference", fault: str = "none"
+        self,
+        item: Input,
+        variant: str = "v3",
+        backend: str = "reference",
+        fault: str = "none",
+        *,
+        confirmed_issue: Category | None = None,
     ) -> Result:
         if backend == "keyword":
             backend = "reference"  # Keep the original regression identity backward compatible.
-        if variant not in {"v1", "v2", "v3"} or backend not in {"reference", "llm", "cascade"}:
+        if variant not in {"v1", "v2", "v3", "v4"} or backend not in {
+            "reference",
+            "llm",
+            "cascade",
+        }:
             raise ValueError("Unsupported variant or provider")
         started = time.perf_counter()
         steps: list[Step] = []
@@ -231,7 +241,7 @@ class Agent:
                 action = "refund"
             if category == "unclear" or confidence < 0.65:
                 action = "escalate"
-            if variant == "v3":
+            if variant in {"v3", "v4"}:
                 if tx.status == "refunded":
                     action = "deny"
                     wording = "A credit is already recorded; deny only a second demo reimbursement, not statutory dispute rights."
@@ -248,6 +258,17 @@ class Agent:
                     wording = "Card-present unauthorized claims are outside the supported mapping."
                 if confidence < 0.65:
                     action = "escalate"
+            clarification = None
+            if variant == "v4":
+                # Caller confirmation is separate from untrusted text and model confidence.
+                # No HTTP/customer field can set it; an authenticated workflow must supply it.
+                if (action == "refund" and confirmed_issue != category) or (
+                    confirmed_issue is not None and confirmed_issue != category
+                ):
+                    action, code = "escalate", None
+                    wording = "Issue selection is absent or disagrees with classification; clarify before a refund recommendation."
+                if confirmed_issue is None or action == "escalate":
+                    clarification = "Which single issue should we investigate: unrecognized charge, duplicate, missing order, or missing credit?"
             decision = Decision(
                 category=category,
                 reason_code=code,
@@ -256,9 +277,12 @@ class Agent:
                 explanation=wording
                 + f" Synthetic risk score {state['risk']:.3f}. Synthetic recommendation only; no money was moved. Risk is not proof of authorization.",
                 evidence=evidence,
-                followup_question="Was the issue an unrecognized charge, duplicate, missing order, or missing credit?"
-                if category == "unclear"
-                else None,
+                followup_question=clarification
+                or (
+                    "Was the issue an unrecognized charge, duplicate, missing order, or missing credit?"
+                    if category == "unclear"
+                    else None
+                ),
             )
             return {"decision": decision}
 
