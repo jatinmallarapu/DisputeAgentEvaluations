@@ -1,0 +1,13 @@
+{
+  "pricing_checked": "2026-12-01",
+  "pricing_source": "https://openrouter.ai/api/v1/models",
+  "scope": "Token-price estimates, excluding taxes, infrastructure and provider-specific extras. Refresh before executing.",
+  "datasets": ["data/cases.jsonl", "data/holdout.jsonl"],
+  "models": [
+    {"name": "flash-lite", "role": "cheap", "model": "google/gemini-2.5-flash-lite", "base_url": "https://openrouter.ai/api/v1", "api_key_env": "OPENROUTER_API_KEY", "output_mode": "json_schema", "input_price": 0.1, "output_price": 0.4},
+    {"name": "sonnet", "role": "frontier", "model": "anthropic/claude-sonnet-4.5", "base_url": "https://openrouter.ai/api/v1", "api_key_env": "OPENROUTER_API_KEY", "output_mode": "json_schema", "input_price": 3.0, "output_price": 15.0},
+    {"name": "deepseek", "role": "named_provider", "model": "deepseek/deepseek-chat-v3.1", "base_url": "https://openrouter.ai/api/v1", "api_key_env": "OPENROUTER_API_KEY", "output_mode": "json_schema", "input_price": 0.25, "output_price": 0.95},
+    {"name": "qwen-local", "role": "self_hosted", "model": "qwen2.5:7b", "base_url": "http://127.0.0.1:11434/v1", "api_key_env": null, "output_mode": "json_object", "input_price": 0.0, "output_price": 0.0}
+  ],
+  "cascade": {"name": "flash-to-sonnet", "primary": "flash-lite", "fallback": "sonnet", "threshold": 0.65}
+}

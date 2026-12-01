@@ -61,6 +61,25 @@ class Result(BaseModel):
     output_tokens: int = 0
     cost_usd: float | None = 0
     trace_id: str
+    model_attempts: list["ModelAttempt"] = Field(default_factory=list)
+    confidence_source: Literal["fixed_keyword", "model_self_report", "abstention"] = "fixed_keyword"
+
+
+class ModelAttempt(BaseModel):
+    model: str
+    output_mode: str
+    status: Literal[
+        "success", "invalid_output", "provider_error", "unsupported_format", "budget_blocked"
+    ]
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cost_usd: float | None = None
+    latency_ms: float = 0
+    response_model: str | None = None
+    response_id: str | None = None
+    error_kind: str | None = None
+    input_price_per_million: float | None = None
+    output_price_per_million: float | None = None
 
 
 class Label(BaseModel):
@@ -74,7 +93,7 @@ class Case(BaseModel):
     input: Input
     expected: Label
     scenario: str
-    split: Literal["development", "candidate_eval"]
+    split: Literal["development", "candidate_eval", "holdout_candidate"]
     review_status: Literal["generated_unreviewed", "human_verified"] = "generated_unreviewed"
     customer_reply: str | None = None
     fault: Literal["none", "lookup_once", "risk_always"] = "none"

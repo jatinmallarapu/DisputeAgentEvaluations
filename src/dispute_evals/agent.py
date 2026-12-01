@@ -1,21 +1,23 @@
 """Execute a bounded LangGraph trajectory with retry traces and deterministic evidence guards."""
 
 import json
+import os
 import sqlite3
 import time
 from pathlib import Path
-from typing import TypedDict
+from typing import Literal, TypedDict
 
 import httpx
 from langgraph.graph import END, START, StateGraph
 
 from . import provider, store
 from .fraud import RiskModel
-from .models import Action, Category, Decision, Input, Result, Step, Transaction
+from .models import Action, Category, Decision, Input, ModelAttempt, Result, Step, Transaction
 from .telemetry import tracer
 
 
-def reference_category(story: str, variant: str) -> Category:
+def keyword_baseline(story: str) -> Category:
+    """Frozen lexical comparator, deliberately not tuned against the new narrative holdout."""
     text = story.casefold()
     if any(term in text for term in ["did not authorize", "do not recognize"]):
         return "unauthorized"
@@ -49,12 +51,18 @@ class Agent:
     def run(
         self, item: Input, variant: str = "v3", backend: str = "reference", fault: str = "none"
     ) -> Result:
-        if variant not in {"v1", "v2", "v3"} or backend not in {"reference", "llm"}:
+        if backend == "keyword":
+            backend = "reference"  # Keep the original regression identity backward compatible.
+        if variant not in {"v1", "v2", "v3"} or backend not in {"reference", "llm", "cascade"}:
             raise ValueError("Unsupported variant or provider")
         started = time.perf_counter()
         steps: list[Step] = []
         tokens = [0, 0]
         costs: list[float | None] = [0.0]
+        model_attempts: list[ModelAttempt] = []
+        confidence_source: Literal["fixed_keyword", "model_self_report", "abstention"] = (
+            "fixed_keyword"
+        )
 
         def call(name, operation):
             for attempt in range(1, 4):
@@ -119,8 +127,10 @@ class Agent:
             return {"rules": call("get_reason_code_rules", lambda: self.rules["mapping"][network])}
 
         def decide_node(state: State) -> State:
+            nonlocal confidence_source
             evidence = [step.tool for step in steps if step.success]
             if state.get("error"):
+                confidence_source = "abstention"
                 return {
                     "decision": Decision(
                         category="unclear",
@@ -132,28 +142,74 @@ class Agent:
                     )
                 }
             tx = state["transaction"]
-            category = reference_category(item.story, variant)
+            category = keyword_baseline(item.story) if backend == "reference" else "unclear"
+            # Fixed baseline decision constants, not calibrated probabilities or model confidence.
             confidence = 0.88 if category != "unclear" else 0.25
             wording = "Allegation classified against transaction evidence and the selected public rule mapping."
-            if backend == "llm":
-                try:
-                    with tracer().start_as_current_span(
-                        "model.classify", record_exception=False, set_status_on_exception=False
-                    ):
-                        proposal, incoming, outgoing, cost = provider.propose(
-                            item.story,
-                            {**tx.model_dump(), "synthetic_fraud_score": state["risk"]},
-                            state["rules"],
+            if backend in {"llm", "cascade"}:
+                confidence_source = "model_self_report"
+                selected = None
+                stages = [None, "FALLBACK_"] if backend == "cascade" else [None]
+                for prefix in stages:
+                    try:
+                        config = provider.ModelConfig.from_env(prefix) if prefix else None
+                        with tracer().start_as_current_span(
+                            "model.classify", record_exception=False, set_status_on_exception=False
+                        ):
+                            reply = provider.propose(
+                                item.story,
+                                {**tx.model_dump(), "synthetic_fraud_score": state["risk"]},
+                                state["rules"],
+                                **({"config": config} if config else {}),
+                            )
+                        proposal, incoming, outgoing, cost = reply
+                        model_attempts.extend(
+                            getattr(reply, "attempts", [])
+                            or [
+                                ModelAttempt(
+                                    model=config.model
+                                    if config
+                                    else os.getenv("LLM_MODEL", "unresolved-provider"),
+                                    output_mode="unknown",
+                                    status="success",
+                                    input_tokens=incoming,
+                                    output_tokens=outgoing,
+                                    cost_usd=cost,
+                                )
+                            ]
                         )
+                        if proposal.confidence >= 0.65 or backend != "cascade" or prefix:
+                            selected = proposal
+                            break
+                    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+                        model_attempts.extend(
+                            getattr(exc, "attempts", [])
+                            or [
+                                ModelAttempt(
+                                    model="unresolved-provider",
+                                    output_mode="unknown",
+                                    status="provider_error",
+                                    error_kind=type(exc).__name__,
+                                )
+                            ]
+                        )
+                tokens[:] = [
+                    sum(a.input_tokens or 0 for a in model_attempts),
+                    sum(a.output_tokens or 0 for a in model_attempts),
+                ]
+                costs[:] = [
+                    sum(a.cost_usd or 0 for a in model_attempts)
+                    if model_attempts and all(a.cost_usd is not None for a in model_attempts)
+                    else None
+                ]
+                if selected is not None:
                     category, confidence, wording = (
-                        proposal.category,
-                        proposal.confidence,
-                        proposal.explanation,
+                        selected.category,
+                        selected.confidence,
+                        selected.explanation,
                     )
-                    tokens[:] = [incoming, outgoing]
-                    costs[:] = [cost]
-                except (httpx.HTTPError, ValueError, KeyError, TypeError):
-                    costs[:] = [None]
+                else:
+                    confidence_source = "abstention"
                     return {
                         "decision": Decision(
                             category="unclear",
@@ -206,7 +262,9 @@ class Agent:
             )
             return {"decision": decision}
 
-        graph = StateGraph(State)
+        graph: StateGraph[State, None, State, State] = StateGraph(
+            State, input_schema=State, output_schema=State
+        )
         graph.add_node("lookup", lookup_node)
         graph.add_node("risk", risk_node)
         graph.add_node("rules", rules_node)
@@ -221,7 +279,8 @@ class Agent:
         ) as span:
             span.set_attribute("agent.variant", variant)
             span.set_attribute("agent.provider", backend)
-            output = graph.compile().invoke({})
+            initial: State = {}
+            output = graph.compile().invoke(initial)
             trace_id = f"{span.get_span_context().trace_id:032x}"
         return Result(
             input_id=item.case_id,
@@ -234,4 +293,6 @@ class Agent:
             output_tokens=tokens[1],
             cost_usd=costs[0],
             trace_id=trace_id,
+            model_attempts=model_attempts,
+            confidence_source=confidence_source,
         )

@@ -13,6 +13,64 @@ drafting. The results below measure the reference policies, **not an LLM**.
 All 150 evaluation candidates have generated, unreviewed labels. There is no claim
 of a human-verified golden set, completed judge calibration or banking deployment.
 
+## Narrative stress test and live-model study
+
+The keyword baseline scores **82.7% category / 82.7% action accuracy** on the original
+150 template cases, but only **28.0% / 38.0%** on 100 distinct narrative stress cases.
+The new cases include typos, multilingual complaints, competing allegations and
+prompt injection. They are **AI-authored, unreviewed label drafts**, reuse transaction
+evidence, and are not an independently verified benchmark.
+
+One competing-allegation case produces an **unsafe refund recommendation (1/100)**:
+a duplicate-charge keyword passes the verified-duplicate guard despite an ambiguous
+story. The service does not execute refunds. This failure demonstrates why evidence
+guards alone cannot guarantee safe recommendations when classification is wrong.
+
+<!-- MODEL_STUDY -->
+
+Dataset identity: 1d5cceab7700 · labels: generated_unreviewed
+
+| Run | Category | Action | Unsafe refund | Invalid output¹ | p50 / p95 ms | $ / 1,000 cases² |
+|---|---:|---:|---:|---:|---:|---:|
+| runs/template-keyword | 82.7% | 82.7% | 0.0% | — | 34.8 / 112.9 | 0.0000 |
+
+Dataset identity: 7778a09d7fe3 · labels: generated_unreviewed
+
+| Run | Category | Action | Unsafe refund | Invalid output¹ | p50 / p95 ms | $ / 1,000 cases² |
+|---|---:|---:|---:|---:|---:|---:|
+| runs/holdout-keyword | 28.0% | 38.0% | 1.0% | — | 31.2 / 49.3 | 0.0000 |
+
+¹ Per case that actually invoked a model, including invalid primary outputs later recovered by the cascade. Keyword baseline: not applicable.
+² Token-price estimate unless provider-reported billing is recorded; failed requests may leave cost unknown. No infrastructure cost included.
+
+No winner is asserted without completed live runs. Compare safety and failure rates before cost; confidence-triggered routing uses uncalibrated self-reports.
+<!-- END_MODEL_STUDY -->
+
+Strict Pydantic JSON schema is now the default LLM output contract. Explicit JSON-object
+mode remains available; automatic fallback happens only after an unsupported-schema
+response. Each attempt records output mode, model, latency, usage and parse/provider
+failures. A cheap-to-frontier cascade preserves failed-primary usage and cost.
+Model confidence remains an uncalibrated self-report.
+
+Live cloud and local-Qwen comparisons are **not yet run**. The plan includes Flash Lite,
+Sonnet, DeepSeek, local Qwen and a cascade; no model winner or savings is claimed.
+Run `python scripts/run_model_study.py` for a request-free plan. Execution requires
+`--execute --budget-usd YOUR_CAP --env-file .env`; see `--help` and
+[the model configuration](configs/model-study.json). Prices are token-price estimates,
+not an invoice guarantee; use an account-side spending limit too.
+
+Blind triage tasks omit predictions and proposed labels. Explanation-review tasks
+hide provider identity. `scripts/prepare_review.py` creates private packets with blank
+human fields; `scripts/apply_review.py` requires explicit independent-human attestation
+and input hashes. **Human calibration remains pending your review.**
+
+### Applying this pattern to procurement actions
+
+Refund recommendations transfer to purchase-order and transfer-order recommendations:
+validate evidence, inventory and budget constraints, score unsafe proposed actions,
+and keep a human approval boundary before execution. The stress failure above is a
+reason to test ambiguous requests before authorizing consequential actions.
+
 ## Measured experiments
 
 Same 150 candidates, same transaction store, same fraud artifact and same graders:

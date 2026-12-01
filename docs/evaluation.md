@@ -68,3 +68,26 @@ execution. The same `summarize` and `grade` functions score both paths. Any fail
 job, missing prediction, identity mismatch or different quality metric fails the
 replay. Synthetic HTTP replay is not live bank traffic. Its report is uploaded as
 a CI artifact alongside the offline run and each case's prediction.
+
+## Narrative stress test follow-up (2026-12-01)
+
+The original 150-case result measures a frozen keyword baseline on repeated templates.
+A separately authored 100-story stress set reuses transaction evidence but removes
+exact template phrasing. Labels remain AI drafts until independently reviewed.
+Category/action accuracy drops to 28%/38%; one competing-allegation case produces
+an unsafe refund recommendation. This is a semantic failure, not a tool-trajectory
+failure. The guard boundary is necessary but insufficient.
+
+Raw per-case predictions and identity-bound reports are in `artifacts/model-study`.
+Model comparisons group matching dataset, policy, provider implementation and evidence
+hashes. Invalid-output rate uses model-invoked cases; a recovered invalid primary
+still counts. Unknown usage remains unknown, including in cascade totals.
+Human packets remain private and blank; no Cohen kappa or live-model score is claimed.
+
+## Narrative stress-test follow-up (2026-12-01)
+
+The 100 distinct stories reuse transaction evidence. Labels are AI drafts pending
+independent human review. Keyword category/action accuracy is 28%/38%, with one
+unsafe refund recommendation caused by competing allegations. Evidence guards are
+necessary but insufficient when semantic classification fails. Per-case reports
+live in artifacts/model-study. Human calibration and live comparisons are pending.

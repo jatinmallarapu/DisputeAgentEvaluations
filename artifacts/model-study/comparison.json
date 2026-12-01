@@ -1,0 +1,90 @@
+[
+  {
+    "identity": [
+      "1d5cceab77002f7adb2a602229543fbafb5eed6ea4e2f85d7597694970725510",
+      "db1e357a69fffeab7fe4f49b4780600438682ab2c587cf5432462ebea8cff133",
+      "8df9fa27562999e0eabdab5862219f5b819869caf0276ecdbc2f8cef9657a697",
+      "8b19cd828fb510b881b6a0673fc03922fcaf8bd813d6b4966c5c670678ce5ce8",
+      "72cbaa40aa54b2209e2b4dadc8e0e0db9c62cda1f80b4ef3e3ec36a91af8f1ad",
+      "v3",
+      "c0970ed1cc72a80526cb0e8cada7d73d6bea0bfd1b2ca8aef57ff6d00e1b6e3f",
+      "1794e69cf5ab3e55679b2c273c2cfa87761b377e9c8bc5692c67c2f5d62433cc",
+      "generated_unreviewed"
+    ],
+    "runs": [
+      {
+        "run": "runs/template-keyword",
+        "provider": "reference",
+        "model_ids": [],
+        "output_modes": [],
+        "model_invoked_cases": 0,
+        "cases": 150,
+        "metrics": {
+          "category_accuracy": 0.8266666666666667,
+          "reason_code_accuracy": 0.7739130434782608,
+          "reason_code_denominator": 115,
+          "action_accuracy": 0.8266666666666667,
+          "escalation_precision": 0.6231884057971014,
+          "escalation_recall": 1.0,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.0,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.08666666666666667,
+          "mean_latency_ms": 50.63209466713791,
+          "p50_latency_ms": 34.78400001768023,
+          "p95_latency_ms": 112.90231504244728,
+          "mean_cost_usd": 0.0,
+          "invalid_output_rate": null,
+          "provider_error_rate": null,
+          "valid_output_rate": null,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      }
+    ]
+  },
+  {
+    "identity": [
+      "7778a09d7fe37be9e420e6b64993cb5cc30706a5700daccfdea107746b90e302",
+      "db1e357a69fffeab7fe4f49b4780600438682ab2c587cf5432462ebea8cff133",
+      "8df9fa27562999e0eabdab5862219f5b819869caf0276ecdbc2f8cef9657a697",
+      "8b19cd828fb510b881b6a0673fc03922fcaf8bd813d6b4966c5c670678ce5ce8",
+      "16525dcf71557387cc2b7323a69b7679c8af2c070bdd296ce2209743355503de",
+      "v3",
+      "c0970ed1cc72a80526cb0e8cada7d73d6bea0bfd1b2ca8aef57ff6d00e1b6e3f",
+      "1794e69cf5ab3e55679b2c273c2cfa87761b377e9c8bc5692c67c2f5d62433cc",
+      "generated_unreviewed"
+    ],
+    "runs": [
+      {
+        "run": "runs/holdout-keyword",
+        "provider": "reference",
+        "model_ids": [],
+        "output_modes": [],
+        "model_invoked_cases": 0,
+        "cases": 100,
+        "metrics": {
+          "category_accuracy": 0.28,
+          "reason_code_accuracy": 0.10810810810810811,
+          "reason_code_denominator": 74,
+          "action_accuracy": 0.38,
+          "escalation_precision": 0.32967032967032966,
+          "escalation_recall": 0.967741935483871,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.01,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.04,
+          "mean_latency_ms": 33.857824003789574,
+          "p50_latency_ms": 31.202349986415356,
+          "p95_latency_ms": 49.33226495631969,
+          "mean_cost_usd": 0.0,
+          "invalid_output_rate": null,
+          "provider_error_rate": null,
+          "valid_output_rate": null,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      }
+    ]
+  }
+]

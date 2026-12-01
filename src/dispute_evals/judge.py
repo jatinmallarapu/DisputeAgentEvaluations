@@ -5,16 +5,17 @@ import json
 import os
 from pathlib import Path
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sklearn.metrics import cohen_kappa_score
 
 from .models import Input, Result
-from .provider import complete
+from .provider import ModelConfig, complete
 
 RUBRIC_VERSION = "explanation-3checks-v1"
 
 
 class Verdict(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
     score: int = Field(ge=0, le=3)
     rationale: str = Field(min_length=3, max_length=2000)
 
@@ -55,6 +56,8 @@ def judge(item: Input, result: Result, backend: str = "rubric") -> dict:
                 "successful_evidence": [step.evidence_id for step in result.steps if step.success],
             },
             model=os.environ["JUDGE_MODEL"],
+            schema=Verdict,
+            config=ModelConfig.from_env("JUDGE_", model=os.environ["JUDGE_MODEL"]),
         )
         verdict = Verdict.model_validate(data)
         usage = {"input_tokens": incoming, "output_tokens": outgoing, "cost_usd": cost}
@@ -64,6 +67,10 @@ def judge(item: Input, result: Result, backend: str = "rubric") -> dict:
         "case_id": item.case_id,
         "backend": backend,
         "rubric_version": RUBRIC_VERSION,
+        "model_id": os.getenv("JUDGE_MODEL") if backend == "llm" else None,
+        "requested_output_mode": os.getenv("JUDGE_LLM_OUTPUT_MODE", "json_schema")
+        if backend == "llm"
+        else None,
         "result_sha256": result_hash(result),
         **verdict.model_dump(),
         **usage,
@@ -103,6 +110,10 @@ def calibrate(verdicts: list[dict], labels: Path) -> dict:
     kappa = float(cohen_kappa_score(humans, models)) if len(set(humans + models)) > 1 else None
     return {
         "status": "measured",
+        "reviewer_count": len(
+            {row["reviewer"] for row in rows if row.get("human_score") is not None}
+        ),
+        "judge_backends": sorted({v["backend"] for v in verdicts}),
         "paired_labels": len(paired),
         "agreement": sum(a == b for a, b in paired) / len(paired),
         "cohen_kappa": kappa,
