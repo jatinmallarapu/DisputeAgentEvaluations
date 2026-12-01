@@ -1,0 +1,12 @@
+{
+  "cap_usd": 10,
+  "requests": [
+    {
+      "id": "562c43ab734c4871bc9926e5cb6125b0",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reserved": 0.00026218,
+      "charged": null,
+      "run_id": "46750219916"
+    }
+  ]
+}
