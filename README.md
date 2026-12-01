@@ -62,7 +62,12 @@ use the repository secret `LLM_API_KEY` and variable `LLM_BASE_URL`; no local .e
 is needed. Start with ten cases, then inspect actual cost before further runs.
 The shared ledger caps controlled evaluations and later judges at $10 total.
 
-Live cloud and local-Qwen comparisons are **not yet run**. The plan includes Flash Lite,
+**First live pilot verified:** DeepSeek returned ten schema-valid responses with
+0% invalid outputs. Recorded cost was **$0.000260984**, below the $0.0006 projection.
+This ten-case pilot uses unreviewed labels and is not a full model-quality result.
+[Predictions, cost audit and provenance](results/model-comparison/pilot-46752871004/).
+
+Full live model comparisons are **not yet run**. The plan includes Flash Lite,
 Sonnet, DeepSeek, local Qwen and a cascade; no model winner or savings is claimed.
 Run `python scripts/run_model_study.py` for a request-free plan. For this comparison use the manual Actions workflow above; see `--help` and
 [the model configuration](configs/model-study.json). Prices are token-price estimates,

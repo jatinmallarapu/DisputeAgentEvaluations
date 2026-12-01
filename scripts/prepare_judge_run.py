@@ -72,6 +72,9 @@ if __name__ == "__main__":
         select()
         # Reuse secret/base-URL/catalog checks; creates only a free planning manifest.
         prepare()
+        if os.getenv("GITHUB_ENV"):
+            with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as target:
+                target.write("DISPUTE_ALLOCATION_USD=1.30\n")
     except CredentialFormatError as error:
         raise SystemExit(str(error)) from None
     except Exception:

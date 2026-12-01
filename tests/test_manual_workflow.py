@@ -77,6 +77,7 @@ def test_workflow_only_dispatches_and_never_interpolates_inputs_into_shell():
 
 def test_balanced_pilot_and_catalog_validation(monkeypatch, tmp_path):
     runner = module("scripts/actions_comparison.py")
+    monkeypatch.setenv("GITHUB_ENV", str(tmp_path / "github-env"))
     for key, value in {
         "LLM_API_KEY": "test-not-a-credential",
         "LLM_BASE_URL": "https://openrouter.ai/api/v1",

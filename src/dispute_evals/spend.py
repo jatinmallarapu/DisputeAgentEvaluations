@@ -69,7 +69,7 @@ def budget_for_run(path, limit):
     import os
 
     if os.getenv("DISPUTE_SHARED_BUDGET") == "github":
-        from .remote_budget import GitHubBudget
+        from .remote_budget import AllocatedGitHubBudget
 
-        return GitHubBudget(limit)
+        return AllocatedGitHubBudget(path, limit)
     return Budget(path, limit)

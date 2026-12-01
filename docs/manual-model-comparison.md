@@ -39,21 +39,28 @@ starting another manual run. No full study is triggered automatically.
 
 ## Shared spending boundary
 
-The job serializes under dispute-model-study-shared-budget. Before each paid request,
-a reservation is committed to model-comparison-budget.json on the dedicated
-model-comparison-budget branch using github.token. A SHA compare-and-swap rejects
-competing writes. A failed write prevents the paid request. The $10 cap is cumulative
-across runs and attempts; it does not reset when artifacts expire or a job fails.
-Do not delete or reset this branch. Unknown bills keep their full reservation.
-OpenRouter-reported usage.cost takes precedence over token estimates when present.
-Reasoning uses the approved setting above; provider routing requires parameter support and
-caps token prices. A failed or malformed generation is still counted and billed.
+The job serializes under dispute-model-study-shared-budget. Before the first paid
+request it commits a bounded run envelope to model-comparison-budget.json on the
+dedicated model-comparison-budget branch using github.token. The envelope is twice
+the run projection (minimum $0.01), clipped to capacity remaining under $10. The
+judge envelope is $1.30. If the envelope is insufficient, the job stops; it never
+silently increases the cap.
 
-All later judge runs must use DISPUTE_SHARED_BUDGET=github, GH_TOKEN=github.token,
-the same concurrency group and --budget-usd 10. No judge calls are launched by this
-workflow. An account-side OpenRouter key spending limit is the final safeguard for
-charges outside this controlled workflow; repository code cannot govern other users
-of the same key or provider-side billing anomalies. Do not raise the repository cap.
+Every request still reserves its conservative token bound in a local SQLite ledger
+before transmission and settles against known cost afterward. The local ledger
+cannot exceed the globally reserved envelope. Normal finalization persists actual
+known charges plus retained local reservations, then releases only unused capacity.
+A killed/disconnected job retains its ENTIRE envelope until billing is reconciled;
+there is no automatic release of uncertain spend. A failed global write prevents
+model requests. SHA compare-and-swap rejects competing writers. Historical per-call
+entries remain intact and count against the same $10 cap.
+
+This uses two content writes per normal run rather than two per model call, avoiding
+GitHub's content-generation limits for the 250-case jobs. No inference is retried by
+this accounting change. OpenRouter-reported usage.cost takes precedence when present.
+Reasoning settings and token-price caps are unchanged. Do not delete/reset the
+budget branch. An account-side OpenRouter key limit remains the final safeguard for
+other uses of the key and provider-side billing anomalies.
 
 ## Human review
 
@@ -185,3 +192,18 @@ attempts. Known cost is zero, actual billed cost is unconfirmed, and no projecti
 ratio or passing pilot is claimed. Do not reset the ledger or proceed to full runs.
 The fixed pilot must be manually re-approved and re-run before cost comparison.
 [Sanitized failure audit](../artifacts/pilot-46750219916/failure-audit.json).
+
+## Pilot #2 verified (run 46752871004)
+
+All ten model calls returned HTTP 200 and passed the strict schema. Invalid-output
+rate is 0%; recorded cost is $0.000260984 against a $0.0006 projection (43.5%).
+The calls used 4,328 input and 1,091 output tokens, below planning assumptions.
+Category accuracy is 10/10 and action accuracy 9/10 against unreviewed draft labels;
+the mismatch is an escalation where the draft expected deny. This is a plumbing
+and cost pilot, not a robust model-quality estimate. No winner is inferred.
+
+The ledger snapshot includes $0.00078624 retained for the three failed earlier
+attempts, so charged-or-reserved total is $0.001047224. Those reservations are not
+confirmed bills and are not reset. Permanent pilot artifacts are under
+results/model-comparison/pilot-46752871004. Full runs must still be manually started
+one at a time, checking costs before continuing.

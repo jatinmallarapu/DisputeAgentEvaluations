@@ -8,7 +8,7 @@ import uuid
 
 import httpx
 
-from .spend import BudgetExceeded
+from .spend import Budget, BudgetExceeded
 
 
 class GitHubBudget:
@@ -136,7 +136,94 @@ class GitHubBudget:
         return {
             "cap_usd": 10,
             "charged_or_reserved_usd": self.used(data),
-            "requests": len(data["requests"]),
-            "uncertain_billing_requests": sum(r["charged"] is None for r in data["requests"]),
+            "requests": sum(
+                r.get("request_count", 0) if r.get("kind") == "allocation" else 1
+                for r in data["requests"]
+            ),
+            "uncertain_billing_requests": sum(
+                r.get("uncertain_requests", 0)
+                if r.get("kind") == "allocation"
+                else int(r["charged"] is None)
+                for r in data["requests"]
+            ),
+            "open_allocations": sum(
+                r.get("kind") == "allocation" and r["charged"] is None for r in data["requests"]
+            ),
             "scope": "Shared Actions evaluations and judges; provider account limit is the final billing safeguard",
         }
+
+
+class AllocatedGitHubBudget:
+    """Reserve one bounded envelope globally, then enforce every call locally within it.
+
+    A killed job retains the entire remote envelope; it never frees unrecorded spend.
+    Only normal finalization releases unused capacity. No model request is retried.
+    """
+
+    def __init__(self, path, limit):
+        amount = float(os.environ["DISPUTE_ALLOCATION_USD"])
+        if not math.isfinite(amount) or amount <= 0 or amount > limit:
+            raise BudgetExceeded("Invalid per-run budget allocation")
+        self.remote = GitHubBudget(limit)
+        self.amount = amount
+        self.local = Budget(path, amount)
+        if self.local.report()["requests"]:
+            raise BudgetExceeded("Use a fresh local ledger for a new remote allocation")
+        self.ident = None
+        self.closed = False
+
+    def allocate(self):
+        data, sha = self.remote.read()
+        available = self.remote.limit - self.remote.used(data)
+        if available <= 0:
+            raise BudgetExceeded("Shared $10 cap exhausted; no request sent")
+        self.amount = min(self.amount, available)
+        self.local.limit = self.amount
+        ident = uuid.uuid4().hex
+        data["requests"].append(
+            {
+                "id": ident,
+                "kind": "allocation",
+                "model": "run-envelope",
+                "reserved": self.amount,
+                "charged": None,
+                "request_count": 0,
+                "uncertain_requests": 0,
+                "run_id": os.getenv("GITHUB_RUN_ID"),
+            }
+        )
+        self.remote.write(data, sha)
+        self.ident = ident
+
+    def reserve(self, config, body):
+        if self.closed:
+            raise BudgetExceeded("Allocation is already closed")
+        if self.ident is None:
+            self.allocate()  # Durable global cap reservation precedes the first model call.
+        return self.local.reserve(config, body)
+
+    def settle(self, ident, actual):
+        self.local.settle(ident, actual)
+
+    def report(self):
+        local = self.local.report()
+        if self.ident and not self.closed:
+            data, sha = self.remote.read()
+            row = next(r for r in data["requests"] if r["id"] == self.ident)
+            row.update(
+                {
+                    "charged": local["charged_or_reserved_usd"],
+                    "request_count": local["requests"],
+                    "uncertain_requests": local["uncertain_billing_requests"],
+                    "settlement_basis": "Actual known charges plus retained local reservations",
+                }
+            )
+            self.remote.write(data, sha)
+            self.closed = True
+            if local["charged_or_reserved_usd"] > self.amount + 1e-12:
+                raise BudgetExceeded("Provider billing exceeded the run envelope; stop")
+        report = self.remote.report()
+        report["run_allocation_usd"] = self.amount
+        report["run_spend_or_reservations_usd"] = local["charged_or_reserved_usd"]
+        report["run_requests"] = local["requests"]
+        return report

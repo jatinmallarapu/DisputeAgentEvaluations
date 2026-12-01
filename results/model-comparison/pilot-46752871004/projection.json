@@ -1,0 +1,25 @@
+{
+  "model_id": "deepseek/deepseek-v4.1-flash-1017",
+  "canonical_slug": "deepseek/deepseek-v4.1-flash-20261017",
+  "variant": "v4",
+  "reasoning_effort": "none",
+  "max_tokens": 700,
+  "temperature": 0,
+  "input_price_per_million": 0.02,
+  "output_price_per_million": 0.2,
+  "case_limit": 10,
+  "case_ids": [
+    "case-0008",
+    "case-0000",
+    "case-0003",
+    "case-0005",
+    "case-0015",
+    "holdout-061",
+    "holdout-041",
+    "holdout-021",
+    "holdout-001",
+    "holdout-081"
+  ],
+  "projected_cost_usd": 0.0006,
+  "projection_assumption": "1000 input; 200 output with reasoning off, 1000 including reasoning otherwise; unmeasured"
+}

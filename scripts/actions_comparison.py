@@ -105,6 +105,11 @@ def prepare():
         "projection_assumption": "1000 input; 200 output with reasoning off, 1000 including reasoning otherwise; unmeasured",
     }
     (out / "projection.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    manifest["allocation_usd"] = max(0.01, manifest["projected_cost_usd"] * 2)
+    (out / "projection.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    if os.getenv("GITHUB_ENV"):
+        with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as target:
+            target.write(f"DISPUTE_ALLOCATION_USD={manifest['allocation_usd']}\n")
     print(json.dumps(manifest, indent=2))
 
 
