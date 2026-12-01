@@ -91,6 +91,16 @@
       "reserved": 0.00026210000000000003,
       "charged": 2.8736e-05,
       "run_id": "46752871004"
+    },
+    {
+      "id": "bbb6deac7a7942888c2c8ad9a2133bb3",
+      "kind": "allocation",
+      "model": "run-envelope",
+      "reserved": 0.03,
+      "charged": null,
+      "request_count": 0,
+      "uncertain_requests": 0,
+      "run_id": "46762323044"
     }
   ]
 }
