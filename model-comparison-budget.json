@@ -7,6 +7,13 @@
       "reserved": 0.00026218,
       "charged": null,
       "run_id": "46750219916"
+    },
+    {
+      "id": "1b04d8e593a24fdab88e48935ee5ec7c",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reserved": 0.00026176,
+      "charged": null,
+      "run_id": "46750219916"
     }
   ]
 }
