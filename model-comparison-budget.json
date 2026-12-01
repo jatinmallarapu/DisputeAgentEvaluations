@@ -40,7 +40,7 @@
       "id": "c7928ef62dc64f93b1a9075c75ace253",
       "model": "deepseek/deepseek-v4.1-flash-1017",
       "reserved": 0.00026230000000000003,
-      "charged": null,
+      "charged": 2.2376e-05,
       "run_id": "46752871004"
     }
   ]
