@@ -8,10 +8,13 @@ from pathlib import Path
 
 import httpx
 
+from dispute_evals.credentials import CredentialFormatError, normalize_api_key
+
 
 def prepare():
     if not os.getenv("LLM_API_KEY"):
-        raise ValueError("Repository secret LLM_API_KEY is missing; no request sent")
+        raise CredentialFormatError("Repository secret LLM_API_KEY is missing; no request sent")
+    normalize_api_key(os.environ["LLM_API_KEY"], required=True)
     if os.getenv("LLM_BASE_URL", "").rstrip("/") != "https://openrouter.ai/api/v1":
         raise ValueError("Repository variable LLM_BASE_URL must be the OpenRouter API URL")
     model = os.environ["INPUT_MODEL_ID"]
@@ -108,6 +111,8 @@ def prepare():
 if __name__ == "__main__":
     try:
         prepare()
+    except CredentialFormatError as error:
+        raise SystemExit(str(error)) from None
     except Exception:
         # Provider bodies, environment contents and HTTP headers are never error output.
         raise SystemExit(

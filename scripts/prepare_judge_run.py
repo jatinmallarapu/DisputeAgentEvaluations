@@ -7,6 +7,7 @@ from pathlib import Path
 from actions_comparison import prepare
 from prepare_review import prepare as review_packet
 
+from dispute_evals.credentials import CredentialFormatError
 from dispute_evals.evaluation import cases, fingerprint
 from dispute_evals.models import Result
 
@@ -71,6 +72,8 @@ if __name__ == "__main__":
         select()
         # Reuse secret/base-URL/catalog checks; creates only a free planning manifest.
         prepare()
+    except CredentialFormatError as error:
+        raise SystemExit(str(error)) from None
     except Exception:
         raise SystemExit(
             "Judge preflight failed; choose a complete matching v4 run and verify configuration"

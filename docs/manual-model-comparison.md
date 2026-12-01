@@ -165,3 +165,23 @@ scores, also without model calls. Original reports are retained.
 Reviewing 100 holdout cases does not make the other 150 labels human-verified.
 Reports show verified/unreviewed counts and score the reviewed subset separately.
 All four models can be re-scored against the same reviewed labels at no API cost.
+
+## First pilot failure (run 46750219916)
+
+The first pilot passed free configuration checks, then stopped after three
+LocalProtocolError failures with zero model outputs. This is a local HTTP protocol
+error, not a model quality result. The prior diagnostic did not retain the specific
+header or protocol condition, so the exact cause is unconfirmed. Invalid secret
+whitespace is a plausible cause, not a verified finding.
+
+The fix strips outer paste whitespace before constructing Authorization and rejects
+internal whitespace, control characters and non-ASCII token material before any
+request/reservation. Error messages never include credential values. HTTP status
+codes and sanitized local-header error categories are retained for future diagnosis;
+raw exception/header values are not chained into public errors.
+
+The ledger retains $0.00078624 in uncertain reservations for the three failed
+attempts. Known cost is zero, actual billed cost is unconfirmed, and no projection
+ratio or passing pilot is claimed. Do not reset the ledger or proceed to full runs.
+The fixed pilot must be manually re-approved and re-run before cost comparison.
+[Sanitized failure audit](../artifacts/pilot-46750219916/failure-audit.json).

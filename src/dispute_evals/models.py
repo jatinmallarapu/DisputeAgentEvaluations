@@ -80,6 +80,7 @@ class ModelAttempt(BaseModel):
     response_model: str | None = None
     response_id: str | None = None
     error_kind: str | None = None
+    http_status_code: int | None = None
     input_price_per_million: float | None = None
     output_price_per_million: float | None = None
 

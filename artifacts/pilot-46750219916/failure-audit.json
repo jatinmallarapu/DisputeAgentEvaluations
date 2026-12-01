@@ -1,0 +1,17 @@
+{
+  "run_url": "https://github.com/jatinmallarapu/DisputeAgentEvaluations/actions/runs/46750219916",
+  "source_commit": "f5df8a20b5a1c09a2bdfa14eead33094e2a78805",
+  "status": "failed_incomplete_no_quality_score",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "requested_cases": 10,
+  "processed_cases": 3,
+  "successful_model_outputs": 0,
+  "failure_kind": "LocalProtocolError",
+  "confirmed_root_cause": null,
+  "likely_cause": "Invalid local request/header formatting; old diagnostics do not identify the header",
+  "recorded_known_cost_usd": 0,
+  "unknown_cost_attempts": 3,
+  "retained_reservations_usd": 0.00078624,
+  "confirmed_charge_usd": null,
+  "rerun_started": false
+}

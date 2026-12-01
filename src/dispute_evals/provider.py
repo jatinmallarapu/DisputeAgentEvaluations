@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
+from .credentials import normalize_api_key
 from .models import Category, ModelAttempt
 
 
@@ -34,6 +35,7 @@ class ModelConfig:
     temperature: float | None = 0
 
     def __post_init__(self):
+        object.__setattr__(self, "api_key", normalize_api_key(self.api_key))
         url = urlsplit(self.base_url)
         if (
             url.scheme not in {"https", "http"}
@@ -178,6 +180,7 @@ def request_structured(system, payload, config, schema=None):
                 response = client.post(
                     config.base_url.rstrip("/") + "/chat/completions", headers=headers, json=body
                 )
+            attempt.http_status_code = response.status_code
             if (
                 response.status_code in {400, 422}
                 and mode == "json_schema"
@@ -216,8 +219,14 @@ def request_structured(system, payload, config, schema=None):
             return value, attempts
         except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError) as exc:
             attempt.error_kind = type(exc).__name__
+            if isinstance(exc, httpx.LocalProtocolError):
+                # Inspect only to classify; never retain a message that may contain headers.
+                if "header" in str(exc).casefold():
+                    attempt.error_kind = "LocalHeaderValidationError"
+            if isinstance(exc, httpx.HTTPStatusError):
+                attempt.http_status_code = exc.response.status_code
             attempts.append(attempt)
-            raise ProviderFailure(attempts) from exc
+            raise ProviderFailure(attempts) from None
         finally:
             attempt.latency_ms = (time.perf_counter() - started) * 1000
             if budget and reservation:
