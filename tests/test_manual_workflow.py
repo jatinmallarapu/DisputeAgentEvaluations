@@ -112,6 +112,13 @@ def test_balanced_pilot_and_catalog_validation(monkeypatch, tmp_path):
     assert len(rows) == 10
     assert len({r["expected"]["category"] for r in rows}) == 5
     assert sum(r["split"] == "holdout_candidate" for r in rows) == 5
+    monkeypatch.setenv("INPUT_CASE_LIMIT", "250")
+    runner.prepare()
+    full = [json.loads(line) for line in Path("runs/manual/cases.jsonl").read_text().splitlines()]
+    assert len(full) == 250
+    assert sum(r["split"] == "candidate_eval" for r in full) == 150
+    assert sum(r["split"] == "holdout_candidate" for r in full) == 100
+    assert len({r["input"]["case_id"] for r in full}) == 250
     monkeypatch.setenv("INPUT_INPUT_PRICE", "0")
     with pytest.raises(ValueError, match="prices differ"):
         runner.prepare()

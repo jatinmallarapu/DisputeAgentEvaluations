@@ -134,20 +134,33 @@ def main() -> None:
 
         if args.backend == "llm" and args.budget_usd is None:
             parser.error("Live judging requires --budget-usd")
-        context = active_budget.set(
+        budget = (
             budget_for_run(args.budget_ledger, args.budget_usd)
             if args.budget_usd is not None
             else None
         )
-        results = [
-            Result.model_validate_json(line) for line in args.predictions.read_text().splitlines()
-        ]
-        source = {case.input.case_id: case.input for case in cases(None, args.dataset)}
-        verdicts = [judge(source[result.input_id], result, args.backend) for result in results[:50]]
+        context = active_budget.set(budget)
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text("".join(json.dumps(row) + "\n" for row in verdicts), encoding="utf-8")
-        print(f"Wrote {len(verdicts)} {args.backend} verdicts; no human agreement implied")
-        active_budget.reset(context)
+        try:
+            results = [
+                Result.model_validate_json(line)
+                for line in args.predictions.read_text(encoding="utf-8").splitlines()
+            ]
+            source = {case.input.case_id: case.input for case in cases(None, args.dataset)}
+            with args.out.open("w", encoding="utf-8") as target:
+                for result in results[:50]:
+                    verdict = judge(source[result.input_id], result, args.backend)
+                    target.write(json.dumps(verdict) + "\n")
+                    target.flush()
+            print(
+                f"Wrote {min(50, len(results))} {args.backend} verdicts; no human agreement implied"
+            )
+        finally:
+            active_budget.reset(context)
+            if budget:
+                args.out.with_suffix(".spend.json").write_text(
+                    json.dumps(budget.report(), indent=2), encoding="utf-8"
+                )
     elif args.command == "calibrate":
         print(
             json.dumps(

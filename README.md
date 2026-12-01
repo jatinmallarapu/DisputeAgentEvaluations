@@ -52,6 +52,11 @@ response. Each attempt records output mode, model, latency, usage and parse/prov
 failures. A cheap-to-frontier cascade preserves failed-primary usage and cost.
 Model confidence remains an uncalibrated self-report.
 
+Manual full runs use the same **150 original + 100 holdout cases on v4**. A separate
+manual Sonnet judge workflow scores fifty cached explanations; downloaded predictions
+can be re-graded offline after label review without calling models again.
+[Exact inputs, judge instructions and free re-grading commands](docs/manual-model-comparison.md).
+
 [Manual Actions workflow and cost projection](docs/manual-model-comparison.md):
 use the repository secret `LLM_API_KEY` and variable `LLM_BASE_URL`; no local .env
 is needed. Start with ten cases, then inspect actual cost before further runs.

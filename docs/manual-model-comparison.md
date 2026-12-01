@@ -98,3 +98,70 @@ can miss unseen paraphrases, other languages and multiple incidents of the same
 type; it can over-escalate quoted or negated phrases. Zero flagged refunds on this
 finite draft set is not a general safety guarantee. Future semantic detection
 requires independent multi-issue labels and measured precision/recall.
+
+## Exact dispatch inputs and run order
+
+Every full run uses v4 and exactly the same 250 frozen cases: all 150 original
+candidate_eval cases plus all 100 holdout_candidate cases, without duplicates.
+The ten-case pilot is only a plumbing/cost check; do not treat it as a full score.
+
+| Order | model_id | input_price_per_million | output_price_per_million | case_limit |
+|---|---|---:|---:|---:|
+| Pilot | deepseek/deepseek-v4.1-flash-1017 | 0.02 | 0.20 | 10 |
+| 1 | deepseek/deepseek-v4.1-flash-1017 | 0.02 | 0.20 | 250 |
+| 2 | anthropic/claude-haiku-5.5 | 0.10 | 0.50 | 250 |
+| 3 | google/gemini-3.5-flash-lite | 0.30 | 2.50 | 250 |
+| 4 | anthropic/claude-sonnet-5.5 | 2.00 | 10.00 | 250 |
+
+Run the pilot first and inspect cost-audit.json. Then manually run full evaluations
+one at a time, checking recorded cost and provider Activity before the next run.
+No workflow launches another model automatically. The shared cap remains $10.
+
+## Trigger the fifty Sonnet judge calls separately
+
+After one full 250-case model run completes, open Actions → Manual Sonnet judge →
+Run workflow. Set source_run_id to that completed run's numeric ID and
+source_artifact_name to the exact artifact name shown on its page, for example
+model-comparison-RUN_ID-1 (the last number is the attempt). Use a completed DeepSeek
+full run as the first calibration source; a ten-case pilot is rejected.
+
+The separate manual workflow downloads that run's cached predictions and selects
+the first 50 of its frozen, category-interleaved case order. It runs Sonnet 5.5,
+reasoning low, output allowance 4096, prices 2.00/10.00, against those explanations.
+It makes fifty judge calls total, not fifty per model, and never re-runs triage.
+The planning estimate is $0.65 for those calls. Both workflows share the same
+persistent $10 ledger and concurrency group. Failed judge stages retain partial
+verdicts and a cumulative spend report. Do not re-run judging just to recalculate
+human agreement; that calculation is offline.
+
+Download the sonnet-judge artifact. Its review/explanation-tasks.jsonl and
+review/judge-labels.jsonl contain exactly those fifty decisions and blank human
+scores, with result hashes. Use this fresh packet for judge calibration: earlier
+keyword-baseline review labels cannot be transferred to different LLM explanations.
+Keep the 100-case blind holdout triage packet separate. No labels are automatically
+marked human_verified.
+
+## Re-grade after human review without model calls
+
+Each model-comparison artifact includes cases.jsonl, evaluation/predictions.jsonl,
+evaluation/summary.json, projection.json, cost-audit.json and spend information.
+Retention is 90 days; download and retain the artifacts before expiration.
+
+After reviewer attestations are imported with scripts/apply_review.py, run:
+
+```sh
+python scripts/regrade_offline.py --run-dir downloaded/evaluation --source-dataset downloaded/cases.jsonl --reviewed-dataset reviews/private/adjudicated-holdout.jsonl --out runs/regraded-model
+python -m dispute_evals.cli calibrate downloaded-judge/verdicts.jsonl --labels completed-judge-labels.jsonl
+```
+
+The first command merges reviewed holdout labels into the frozen 250-case dataset,
+reuses all saved predictions and writes new reports, including reviewed and remaining
+subsets. Inputs and simulated faults must match; changing a story requires a fresh
+inference run. It does not construct an agent or make HTTP/model calls. New model
+cost is zero; latency/token-cost metrics still describe the original inference.
+The second command computes agreement/kappa from cached judge verdicts and your
+scores, also without model calls. Original reports are retained.
+
+Reviewing 100 holdout cases does not make the other 150 labels human-verified.
+Reports show verified/unreviewed counts and score the reviewed subset separately.
+All four models can be re-scored against the same reviewed labels at no API cost.

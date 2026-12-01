@@ -1,0 +1,80 @@
+name: Manual Sonnet judge
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Completed 250-case Manual model comparison run ID
+        required: true
+        type: string
+      source_artifact_name:
+        description: Exact model-comparison artifact name from that run
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: dispute-model-study-shared-budget
+  cancel-in-progress: false
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev]'
+      - name: Download cached model outputs
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run_id }}
+          name: ${{ inputs.source_artifact_name }}
+          path: runs/source
+      - name: Validate source and judge configuration without paid calls
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          INPUT_MODEL_ID: anthropic/claude-sonnet-5.5
+          INPUT_INPUT_PRICE: '2.00'
+          INPUT_OUTPUT_PRICE: '10.00'
+          INPUT_CASE_LIMIT: '50'
+        run: python scripts/prepare_judge_run.py
+      - name: Judge fifty cached explanations within the shared cap
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          JUDGE_MODEL: anthropic/claude-sonnet-5.5
+          JUDGE_INPUT_PRICE_PER_MILLION: '2.00'
+          JUDGE_OUTPUT_PRICE_PER_MILLION: '10.00'
+          JUDGE_LLM_REASONING_EFFORT: low
+          JUDGE_LLM_MAX_TOKENS: '4096'
+          JUDGE_LLM_TEMPERATURE: omit
+          JUDGE_LLM_OUTPUT_MODE: json_schema
+          DISPUTE_SHARED_BUDGET: github
+          GH_TOKEN: ${{ github.token }}
+        run: python -m dispute_evals.cli judge runs/judge/predictions.jsonl --backend llm --dataset runs/judge/cases.jsonl --budget-usd 10 --out runs/judge/verdicts.jsonl
+      - name: Upload verdicts, spend and blind review packet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonnet-judge-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            runs/judge/cases.jsonl
+            runs/judge/predictions.jsonl
+            runs/judge/selection.json
+            runs/judge/verdicts*.json*
+            runs/judge/review/explanation-tasks.jsonl
+            runs/judge/review/judge-labels.jsonl
+            runs/judge/review/manifest.json
+          retention-days: 90
+          if-no-files-found: warn

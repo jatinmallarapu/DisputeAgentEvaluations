@@ -68,6 +68,8 @@ def judge(item: Input, result: Result, backend: str = "rubric") -> dict:
         "backend": backend,
         "rubric_version": RUBRIC_VERSION,
         "model_id": os.getenv("JUDGE_MODEL") if backend == "llm" else None,
+        "reasoning_effort": os.getenv("JUDGE_LLM_REASONING_EFFORT") if backend == "llm" else None,
+        "max_tokens": int(os.getenv("JUDGE_LLM_MAX_TOKENS", "700")) if backend == "llm" else None,
         "requested_output_mode": os.getenv("JUDGE_LLM_OUTPUT_MODE", "json_schema")
         if backend == "llm"
         else None,
