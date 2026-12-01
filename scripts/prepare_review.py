@@ -54,6 +54,7 @@ def prepare(predictions: Path, dataset: Path, out: Path, count=50):
                     "input": case.input.model_dump(),
                     "transaction": transaction,
                     "decision": r.decision.model_dump(),
+                    "successful_evidence": [step.evidence_id for step in r.steps if step.success],
                     "result_sha256": result_hash(r),
                     "human_score": None,
                     "reviewer": None,
@@ -105,3 +106,4 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, default=Path("reviews/private/review-packet"))
     args = p.parse_args()
     print(json.dumps(prepare(args.predictions, args.dataset, args.out), indent=2))
+
