@@ -75,35 +75,38 @@ validate evidence, inventory and budget constraints, score unsafe proposed actio
 and keep a human approval boundary before execution. The stress failure above is a
 reason to test ambiguous requests before authorizing consequential actions.
 
-## v4 clarification policy: measured safety and utility tradeoff
+## v4 clarification policy: narrowed to multi-issue requests
 
 | Cohort | Variant | Category accuracy | Action accuracy | Flagged refund rate | Escalation recall |
 |---|---|---:|---:|---:|---:|
 | template (150) | v3 | 82.7% | 82.7% | 0.0% | 100.0% |
-| template (150) | v4 | 82.7% | 75.3% | 0.0% | 100.0% |
+| template (150) | v4 | 82.7% | 82.7% | 0.0% | 100.0% |
 | holdout (100) | v3 | 28.0% | 38.0% | 1.0% | 96.8% |
-| holdout (100) | v4 | 28.0% | 38.0% | 0.0% | 100.0% |
+| holdout (100) | v4 | 28.0% | 39.0% | 0.0% | 100.0% |
 
-All runs above are the keyword comparator against generated, unreviewed labels.
-No LLM scores are claimed. v4 preserves the category prediction and adds a refund
-release boundary: without a matching issue selection from a trusted caller workflow,
-a refund proposal escalates with a clarification question. Story text, prompt
-injections and model confidence cannot supply that confirmation. The public demo
-queue exposes no confirmation field. The internal caller argument is not itself
-an authentication system; production callers would need access controls.
+All runs above are keyword comparisons against generated, unreviewed labels. No
+LLM scores are claimed. Corrected v4 requires caller-confirmed issue selection only
+when text signals identify more than one allegation type. Clear single-issue
+requests retain the complete v3 decision, including eligible duplicate refunds.
+Customer text and model confidence cannot set the trusted confirmation argument.
 
-On the holdout, fixing holdout-091 is offset by escalating another draft-labeled
-eligible duplicate, so action accuracy stays 38%. Original-template action accuracy
-falls 7.3 percentage points. Zero flagged refunds on these finite draft cases is
-not a guarantee of real-world safety or financial eligibility. All 250 rerun v3
-decisions exactly match the prior published decisions.
+The initial blanket-confirmation implementation was too broad: it blocked 11
+correct original-set refunds. Those [eleven cases](artifacts/v4-narrow-study/overbroad-changes.json)
+and [broad v4 reports](artifacts/v4-study/) remain available for audit. Corrected v4
+restores original-set action accuracy to 82.7% and changes zero of its 150 decisions.
+On the narrative holdout it still escalates holdout-091 without confirmation.
 
-[Reports and predictions](artifacts/v4-study/) · [Policy ablation](artifacts/v4-study/comparison.json).
-The historical v3 gate baseline is unchanged. A separate v4 baseline was written
-using the explicit `rebaseline --confirm --reason` command; its provenance is in
-[the re-baseline record](artifacts/v4-baseline.provenance.json).
+The multi-issue detector is an explicit English heuristic, independent of case IDs,
+receipts and labels. It can miss unseen paraphrases, other languages and multiple
+incidents of the same allegation type. Zero flagged refunds on these finite draft
+cases is not a guarantee of real-world safety or financial eligibility.
 
-Manual LLM comparisons now default to v4 and the approved DeepSeek pilot. Approved
+[Corrected reports and predictions](artifacts/v4-narrow-study/) ·
+[Re-baseline provenance](artifacts/v4-baseline.provenance.json). The original v3
+baseline is unchanged; the v4 baseline was updated only through the explicit
+`rebaseline --confirm --reason` command. Paid full runs await approval of this table.
+
+Manual LLM comparisons default to v4 and the DeepSeek ten-case pilot. Approved
 reasoning modes and output allowances are in [the run guide](docs/manual-model-comparison.md).
 
 ## Measured experiments
@@ -214,10 +217,11 @@ it cannot hide failed jobs by scoring a smaller denominator.
    the duplicate keyword, and transaction `txn-0141` contained verified duplicate
    evidence. v3 recommended refund; the unreviewed draft expected escalation.
    This was a mixed-issue policy gap, not proof that reimbursement was financially
-   ineligible. v4 requires caller-confirmed issue selection before releasing a
-   refund recommendation; absent confirmation, it escalates and asks a question.
-   This prevents acting on an unresolved multi-issue request, at the cost of more
-   human reviews. The same boundary applies before procurement recommendations
+   ineligible. v4 requires caller-confirmed issue selection for detected multi-issue
+   requests; absent confirmation, it escalates and asks a question.
+   The first implementation blocked all unconfirmed refunds and regressed 11
+   single-issue cases; the narrowed rule restores all original decisions. Its
+   finite English pattern set is a limitation, not a semantic safety guarantee. The same boundary applies before procurement recommendations
    become purchase orders. Historical v3 numbers and labels remain unchanged.
 
 **Unresolved:** unfamiliar paraphrases still cause unnecessary escalation. v3

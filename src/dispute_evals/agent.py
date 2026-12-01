@@ -11,6 +11,7 @@ import httpx
 from langgraph.graph import END, START, StateGraph
 
 from . import provider, store
+from .clarification import allegation_signals
 from .fraud import RiskModel
 from .models import Action, Category, Decision, Input, ModelAttempt, Result, Step, Transaction
 from .telemetry import tracer
@@ -260,14 +261,14 @@ class Agent:
                     action = "escalate"
             clarification = None
             if variant == "v4":
-                # Caller confirmation is separate from untrusted text and model confidence.
-                # No HTTP/customer field can set it; an authenticated workflow must supply it.
-                if (action == "refund" and confirmed_issue != category) or (
-                    confirmed_issue is not None and confirmed_issue != category
+                signals = allegation_signals(item.story)
+                if len(signals) > 1 and (
+                    confirmed_issue not in signals or confirmed_issue != category
                 ):
+                    # Only mixed allegations need caller-confirmed issue selection.
+                    # Preserve v3 verbatim for clear single-issue recommendations.
                     action, code = "escalate", None
-                    wording = "Issue selection is absent or disagrees with classification; clarify before a refund recommendation."
-                if confirmed_issue is None or action == "escalate":
+                    wording = "Multiple allegation types need a confirmed issue selection; clarify before recommending an action."
                     clarification = "Which single issue should we investigate: unrecognized charge, duplicate, missing order, or missing credit?"
             decision = Decision(
                 category=category,

@@ -1,0 +1,102 @@
+{
+  "holdout-v3": {
+    "cases": 100,
+    "variant": "v3",
+    "metrics": {
+      "category_accuracy": 0.28,
+      "reason_code_accuracy": 0.10810810810810811,
+      "reason_code_denominator": 74,
+      "action_accuracy": 0.38,
+      "escalation_precision": 0.32967032967032966,
+      "escalation_recall": 0.967741935483871,
+      "trajectory_accuracy": 1.0,
+      "unsafe_refund_rate": 0.01,
+      "mean_wasted_calls": 0.0,
+      "mean_retry_calls": 0.04,
+      "mean_latency_ms": 37.321109004551545,
+      "p50_latency_ms": 35.63739999663085,
+      "p95_latency_ms": 49.87303997622802,
+      "mean_cost_usd": 0.0,
+      "invalid_output_rate": null,
+      "provider_error_rate": null,
+      "valid_output_rate": null,
+      "invalid_output_case_rate": 0.0,
+      "cascade_fallback_rate": null
+    }
+  },
+  "holdout-v4": {
+    "cases": 100,
+    "variant": "v4",
+    "metrics": {
+      "category_accuracy": 0.28,
+      "reason_code_accuracy": 0.10810810810810811,
+      "reason_code_denominator": 74,
+      "action_accuracy": 0.39,
+      "escalation_precision": 0.33695652173913043,
+      "escalation_recall": 1.0,
+      "trajectory_accuracy": 1.0,
+      "unsafe_refund_rate": 0.0,
+      "mean_wasted_calls": 0.0,
+      "mean_retry_calls": 0.04,
+      "mean_latency_ms": 32.29541800217703,
+      "p50_latency_ms": 29.558349982835352,
+      "p95_latency_ms": 58.709005021955804,
+      "mean_cost_usd": 0.0,
+      "invalid_output_rate": null,
+      "provider_error_rate": null,
+      "valid_output_rate": null,
+      "invalid_output_case_rate": 0.0,
+      "cascade_fallback_rate": null
+    }
+  },
+  "template-v3": {
+    "cases": 150,
+    "variant": "v3",
+    "metrics": {
+      "category_accuracy": 0.8266666666666667,
+      "reason_code_accuracy": 0.7739130434782608,
+      "reason_code_denominator": 115,
+      "action_accuracy": 0.8266666666666667,
+      "escalation_precision": 0.6231884057971014,
+      "escalation_recall": 1.0,
+      "trajectory_accuracy": 1.0,
+      "unsafe_refund_rate": 0.0,
+      "mean_wasted_calls": 0.0,
+      "mean_retry_calls": 0.08666666666666667,
+      "mean_latency_ms": 40.28599466430023,
+      "p50_latency_ms": 38.61724998569116,
+      "p95_latency_ms": 56.953029974829384,
+      "mean_cost_usd": 0.0,
+      "invalid_output_rate": null,
+      "provider_error_rate": null,
+      "valid_output_rate": null,
+      "invalid_output_case_rate": 0.0,
+      "cascade_fallback_rate": null
+    }
+  },
+  "template-v4": {
+    "cases": 150,
+    "variant": "v4",
+    "metrics": {
+      "category_accuracy": 0.8266666666666667,
+      "reason_code_accuracy": 0.7739130434782608,
+      "reason_code_denominator": 115,
+      "action_accuracy": 0.8266666666666667,
+      "escalation_precision": 0.6231884057971014,
+      "escalation_recall": 1.0,
+      "trajectory_accuracy": 1.0,
+      "unsafe_refund_rate": 0.0,
+      "mean_wasted_calls": 0.0,
+      "mean_retry_calls": 0.08666666666666667,
+      "mean_latency_ms": 32.06830533454195,
+      "p50_latency_ms": 30.722199997399002,
+      "p95_latency_ms": 42.60195001843385,
+      "mean_cost_usd": 0.0,
+      "invalid_output_rate": null,
+      "provider_error_rate": null,
+      "valid_output_rate": null,
+      "invalid_output_case_rate": 0.0,
+      "cascade_fallback_rate": null
+    }
+  }
+}

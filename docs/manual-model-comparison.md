@@ -75,11 +75,12 @@ calibration remains pending independent labels and a real Sonnet judge run.
 ## Versioned clarification policy
 
 v4 is the manual comparison default. It inherits v3 transaction evidence guards and
-requires caller-confirmed issue selection before any refund recommendation. Customer
+requires caller-confirmed issue selection only for detected multiple allegation types. Customer
 text and model-generated fields cannot set this internal confirmation argument.
 The public demo queue does not expose confirmation, so eligible duplicate requests
-may escalate for clarification. This is a conservative policy with a measurable
-reviewer-workload cost, not a new claim of classification accuracy.
+retain their v3 recommendation when only one allegation type is detected. The
+initial blanket-confirmation implementation over-escalated eleven original cases
+and has been corrected. This is a policy guard, not improved classification.
 
 The v3 baseline is preserved. A separate v4 baseline is created only with:
 
@@ -90,3 +91,10 @@ python -m dispute_evals.cli rebaseline runs/v4-study/template-v4/summary.json --
 The command validates full predictions and data/code identities and records its
 reason and previous baseline hash. Evaluation and report collection never silently
 re-baseline. Human label verification remains pending.
+
+The mixed-issue detector is a transparent English pattern set in clarification.py.
+It does not read expected labels, case IDs, receipts or transaction metadata. It
+can miss unseen paraphrases, other languages and multiple incidents of the same
+type; it can over-escalate quoted or negated phrases. Zero flagged refunds on this
+finite draft set is not a general safety guarantee. Future semantic detection
+requires independent multi-issue labels and measured precision/recall.

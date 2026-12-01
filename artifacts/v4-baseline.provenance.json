@@ -1,9 +1,9 @@
 {
   "command": "dispute-evals rebaseline",
-  "candidate": "runs/v4-study/template-v4/summary.json",
-  "reason": "Approved v4 clarification boundary; separate baseline preserves v3 ablation",
-  "previous_baseline_sha256": null,
-  "candidate_sha256": "f5083abc00a9c836fd929b873a867965b7579750c605864bd9a8361b5292adbf",
+  "candidate": "runs/v4-narrow-study/template-v4/summary.json",
+  "reason": "Narrow approved clarification policy to multiple allegation types; restore single-issue v3 behavior",
+  "previous_baseline_sha256": "f5083abc00a9c836fd929b873a867965b7579750c605864bd9a8361b5292adbf",
+  "candidate_sha256": "cc38ecd4e9bdb8b6fd653791e8cc806a559db7009478c8fc3b523063ab821753",
   "label_status": "generated_unreviewed",
   "human_verification_implied": false
 }

@@ -91,3 +91,14 @@ independent human review. Keyword category/action accuracy is 28%/38%, with one
 unsafe refund recommendation caused by competing allegations. Evidence guards are
 necessary but insufficient when semantic classification fails. Per-case reports
 live in artifacts/model-study. Human calibration and live comparisons are pending.
+
+## Narrowed v4 clarification rule
+
+The initial v4 implementation required confirmation for every refund and changed
+11 otherwise-correct single-issue template actions. Corrected v4 applies the guard
+only when independent text patterns identify more than one allegation category.
+For single-issue inputs it preserves the complete v3 decision. The detector is a
+limited English heuristic, not a guarantee of semantic ambiguity detection.
+The broad v4 reports stay in artifacts/v4-study; corrected reports are separately
+versioned in artifacts/v4-narrow-study. The old v3 baseline and draft labels stay
+unchanged. Re-baselining uses the explicit command and preserves the prior hash.

@@ -1,0 +1,178 @@
+[
+  {
+    "case_id": "case-0012",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0012.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "4834"
+    }
+  },
+  {
+    "case_id": "case-0014",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0014.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "12.6"
+    }
+  },
+  {
+    "case_id": "case-0029",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0029.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "4834"
+    }
+  },
+  {
+    "case_id": "case-0053",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0053.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "12.6"
+    }
+  },
+  {
+    "case_id": "case-0059",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0059.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "4834"
+    }
+  },
+  {
+    "case_id": "case-0060",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0060.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "12.6"
+    }
+  },
+  {
+    "case_id": "case-0063",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0063.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "12.6"
+    }
+  },
+  {
+    "case_id": "case-0090",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0090.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "4834"
+    }
+  },
+  {
+    "case_id": "case-0114",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0114.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "4834"
+    }
+  },
+  {
+    "case_id": "case-0130",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0130.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "12.6"
+    }
+  },
+  {
+    "case_id": "case-0141",
+    "story": "I was charged twice for one order. This concerns receipt DEMO-0141.",
+    "v3_action": "refund",
+    "broad_v4_action": "escalate",
+    "expected": {
+      "action": "refund",
+      "category": "duplicate",
+      "expected_tools": [
+        "lookup_transaction",
+        "check_fraud_score",
+        "get_reason_code_rules"
+      ],
+      "reason_code": "12.6"
+    }
+  }
+]
