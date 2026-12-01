@@ -101,6 +101,9 @@ def summarize(
         "dataset_path": dataset.as_posix(),
         "model_ids": sorted({a.model for a in attempts}),
         "output_modes": sorted({a.output_mode for a in attempts}),
+        "reasoning_efforts": sorted(
+            {a.reasoning_effort for a in attempts if a.reasoning_effort is not None}
+        ),
         "model_invoked_cases": len(attempted),
         "model_requests": len(attempts),
         "unknown_usage_requests": sum(

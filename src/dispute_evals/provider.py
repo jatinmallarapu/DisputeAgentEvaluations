@@ -30,6 +30,7 @@ class ModelConfig:
     input_price: float | None = None
     output_price: float | None = None
     max_tokens: int = 700
+    reasoning_effort: str | None = None
 
     def __post_init__(self):
         url = urlsplit(self.base_url)
@@ -67,6 +68,7 @@ class ModelConfig:
             os.getenv(prefix + "LLM_OUTPUT_MODE", "json_schema"),
             price("INPUT_PRICE_PER_MILLION"),
             price("OUTPUT_PRICE_PER_MILLION"),
+            reasoning_effort=os.getenv(prefix + "LLM_REASONING_EFFORT"),
         )
 
 
@@ -105,6 +107,14 @@ def _usage(data, config):
         if config.input_price is not None and config.output_price is not None
         else None
     )
+    billed = usage.get("cost")
+    if (
+        isinstance(billed, (int, float))
+        and not isinstance(billed, bool)
+        and math.isfinite(billed)
+        and billed >= 0
+    ):
+        cost = float(billed)
     return incoming, outgoing, cost
 
 
@@ -138,12 +148,20 @@ def request_structured(system, payload, config, schema=None):
                 {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
             ],
         }
+        if config.reasoning_effort is not None:
+            body["reasoning"] = {"effort": config.reasoning_effort, "exclude": True}
+            body["provider"] = {
+                "require_parameters": True,
+                "allow_fallbacks": False,
+                "max_price": {"prompt": config.input_price, "completion": config.output_price},
+            }
         from .spend import active_budget
 
         budget = active_budget.get()
         reservation = budget.reserve(config, body) if budget else None
         started = time.perf_counter()
         attempt = ModelAttempt(model=config.model, output_mode=mode, status="provider_error")
+        attempt.reasoning_effort = config.reasoning_effort
         attempt.input_price_per_million = config.input_price
         attempt.output_price_per_million = config.output_price
         try:

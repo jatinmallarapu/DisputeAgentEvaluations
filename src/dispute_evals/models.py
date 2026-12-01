@@ -66,6 +66,7 @@ class Result(BaseModel):
 
 
 class ModelAttempt(BaseModel):
+    reasoning_effort: str | None = None
     model: str
     output_mode: str
     status: Literal[

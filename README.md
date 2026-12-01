@@ -52,10 +52,14 @@ response. Each attempt records output mode, model, latency, usage and parse/prov
 failures. A cheap-to-frontier cascade preserves failed-primary usage and cost.
 Model confidence remains an uncalibrated self-report.
 
+[Manual Actions workflow and cost projection](docs/manual-model-comparison.md):
+use the repository secret `LLM_API_KEY` and variable `LLM_BASE_URL`; no local .env
+is needed. Start with ten cases, then inspect actual cost before further runs.
+The shared ledger caps controlled evaluations and later judges at $10 total.
+
 Live cloud and local-Qwen comparisons are **not yet run**. The plan includes Flash Lite,
 Sonnet, DeepSeek, local Qwen and a cascade; no model winner or savings is claimed.
-Run `python scripts/run_model_study.py` for a request-free plan. Execution requires
-`--execute --budget-usd YOUR_CAP --env-file .env`; see `--help` and
+Run `python scripts/run_model_study.py` for a request-free plan. For this comparison use the manual Actions workflow above; see `--help` and
 [the model configuration](configs/model-study.json). Prices are token-price estimates,
 not an invoice guarantee; use an account-side spending limit too.
 

@@ -63,3 +63,13 @@ class Budget:
             "uncertain_billing_requests": unknown or 0,
             "scope": "Token-price estimate; set a provider-side account limit too.",
         }
+
+
+def budget_for_run(path, limit):
+    import os
+
+    if os.getenv("DISPUTE_SHARED_BUDGET") == "github":
+        from .remote_budget import GitHubBudget
+
+        return GitHubBudget(limit)
+    return Budget(path, limit)

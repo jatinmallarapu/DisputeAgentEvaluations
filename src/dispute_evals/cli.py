@@ -25,6 +25,7 @@ def main() -> None:
     )
     evaluate.add_argument("--dataset", type=Path, default=Path("data/cases.jsonl"))
     evaluate.add_argument("--split", default=None)
+    evaluate.add_argument("--case-limit", type=int)
     evaluate.add_argument("--budget-usd", type=float)
     evaluate.add_argument("--budget-ledger", type=Path, default=Path("runs/budget.sqlite"))
     evaluate.add_argument("--overwrite", action="store_true")
@@ -51,7 +52,7 @@ def main() -> None:
         initialize()
         print("Initialized synthetic SQLite transaction store")
     elif args.command == "evaluate":
-        from .spend import Budget, active_budget
+        from .spend import active_budget, budget_for_run
 
         if args.provider in {"llm", "cascade"} and args.budget_usd is None:
             parser.error("Live evaluations require --budget-usd and explicit token prices")
@@ -64,7 +65,9 @@ def main() -> None:
                 "Existing paid-run checkpoint: choose a new directory or explicitly --overwrite"
             )
         budget = (
-            Budget(args.budget_ledger, args.budget_usd) if args.budget_usd is not None else None
+            budget_for_run(args.budget_ledger, args.budget_usd)
+            if args.budget_usd is not None
+            else None
         )
         context = active_budget.set(budget)
         initialize()
@@ -75,6 +78,10 @@ def main() -> None:
             else ("candidate_eval" if args.dataset == Path("data/cases.jsonl") else None)
         )
         rows = cases(split, args.dataset)
+        if args.case_limit is not None:
+            if args.case_limit < 1:
+                parser.error("--case-limit must be positive")
+            rows = rows[: args.case_limit]
         results = []
         args.out.mkdir(parents=True, exist_ok=True)
         try:
@@ -113,12 +120,14 @@ def main() -> None:
         print(json.dumps({"gate": "BLOCK" if failures else "PASS", "reasons": failures}, indent=2))
         raise SystemExit(bool(failures))
     elif args.command == "judge":
-        from .spend import Budget, active_budget
+        from .spend import active_budget, budget_for_run
 
         if args.backend == "llm" and args.budget_usd is None:
             parser.error("Live judging requires --budget-usd")
         context = active_budget.set(
-            Budget(args.budget_ledger, args.budget_usd) if args.budget_usd is not None else None
+            budget_for_run(args.budget_ledger, args.budget_usd)
+            if args.budget_usd is not None
+            else None
         )
         results = [
             Result.model_validate_json(line) for line in args.predictions.read_text().splitlines()
