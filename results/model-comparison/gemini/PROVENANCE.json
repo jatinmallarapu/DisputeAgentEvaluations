@@ -1,0 +1,11 @@
+{
+  "run_id": 46781203439,
+  "run_url": "https://github.com/jatinmallarapu/DisputeAgentEvaluations/actions/runs/46781203439",
+  "source_commit": "c52cafdbe6cf6e43484f9d850aa79ac47fa43495",
+  "artifact_id": 15557697518,
+  "artifact_name": "model-comparison-46781203439-1",
+  "artifact_sha256": "ffd459fb37a15ce9b1eb993d9ab6a429e7b92827a99c3a914aa2d9510da7974b",
+  "model": "google/gemini-3.5-flash-lite",
+  "variant": "v4",
+  "label_status": "generated_unreviewed"
+}\n
