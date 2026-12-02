@@ -29,13 +29,13 @@ Labels are **generated_unreviewed drafts**; independent human review is **in pro
 
 On this draft-labeled holdout, Gemini 3.5 Flash Lite was most accurate at 98%, but it was not the safest: it flagged two refunds, DeepSeek flagged one, and Haiku alone had zero flagged refunds. DeepSeek came within one action-accuracy point at about one ninth of Gemini's cost. These are single runs against unreviewed labels and require independent review; Sonnet was attempted, stopped after HTTP 429, and is excluded.
 
-**Stop condition:** Sonnet was attempted and stopped after 23/250 cases: 20 valid outputs followed by 3 HTTP 429 failures. Its partial known cost was $0.059928; this is not a full-cohort quality result. The attempted resume did not restore cached responses; all 20 successful outputs in this partial artifact were newly requested. The committed ledger records total known study spend of $0.156466426 and charged-or-reserved spend of $0.316642666, including $0.16017624 in uncertain reservations. Sonnet is excluded; the judge is pending and no judge result is claimed.
+**Stop condition:** Sonnet was attempted and stopped after 23/250 cases: 20 valid outputs followed by 3 HTTP 429 failures. Its partial known cost was $0.059928; this is not a full-cohort quality result. The attempted resume did not restore cached responses; all 20 successful outputs in this partial artifact were newly requested. The committed ledger records total known study spend of $0.156466426 and charged-or-reserved spend of $0.316642666, including $0.16017624 in uncertain reservations. Sonnet is excluded from comparison; the judge is pending and no judge result is claimed.
 
 Invalid-output rate uses model-invoked cases; tool-failure cases may produce no model call. Costs are recorded API costs per 1,000 cases, including zero-call cases, and exclude infrastructure. Reasoning tokens are included in reported usage. Latencies include application/network overhead; keyword baselines ran locally, so these are not isolated or hardware-matched model speed benchmarks.
 
 ### Sonnet judge on Haiku explanations
 
-The Sonnet-on-Haiku judge is pending after the Sonnet evaluation stopped on HTTP 429. No judge run, score, or agreement is claimed. Human calibration also remains pending independent review.
+The Sonnet-on-Haiku judge remains pending after the Sonnet evaluation stopped on HTTP 429. No judge run, score, or agreement is claimed. Human calibration also remains pending independent review.
 
 Committed ledger totals: **$0.156466426** known spend and **$0.316642666** charged-or-reserved, including **$0.16017624** in uncertain reservations. The uncertain amount is not a confirmed provider charge; totals remain under the shared $10 cap.
 
@@ -409,3 +409,4 @@ Personal portfolio project. No affiliation with Casap, Visa or Mastercard. Code,
 authored synthetic data and the small synthetic model are MIT licensed; network
 rules remain the property of their respective publishers. No rulebook PDF, bank
 data, credentials or third-party model weights are committed.
+
