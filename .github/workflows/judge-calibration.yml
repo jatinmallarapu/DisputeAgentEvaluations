@@ -19,7 +19,7 @@ concurrency:
 jobs:
   judge:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 360
     env:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
@@ -61,6 +61,7 @@ jobs:
           JUDGE_LLM_TEMPERATURE: omit
           JUDGE_LLM_OUTPUT_MODE: json_schema
           DISPUTE_SHARED_BUDGET: github
+          DISPUTE_STUDY_STOP_USD: '5'
           GH_TOKEN: ${{ github.token }}
         run: python -m dispute_evals.cli judge runs/judge/predictions.jsonl --backend llm --dataset runs/judge/cases.jsonl --budget-usd 10 --out runs/judge/verdicts.jsonl
       - name: Upload verdicts, spend and blind review packet

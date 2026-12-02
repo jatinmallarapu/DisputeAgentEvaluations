@@ -68,7 +68,7 @@ def test_judge_selection_has_fifty_bound_reviews_and_rejects_pilot(tmp_path, mon
     import httpx
 
     from dispute_evals.evaluation import cases, fingerprint
-    from dispute_evals.models import Result
+    from dispute_evals.models import ModelAttempt, Result
 
     monkeypatch.syspath_prepend(str(Path("scripts").resolve()))
     runner = load_script("prepare_judge_run")
@@ -86,7 +86,18 @@ def test_judge_selection_has_fifty_bound_reviews_and_rejects_pilot(tmp_path, mon
         ):
             # Test fixture only: exercise artifact validation without a live provider.
             predictions.append(
-                Result.model_validate_json(line).model_copy(update={"provider": "llm"})
+                Result.model_validate_json(line).model_copy(
+                    update={
+                        "provider": "llm",
+                        "model_attempts": [
+                            ModelAttempt(
+                                model="anthropic/claude-haiku-5.5",
+                                output_mode="json_schema",
+                                status="success",
+                            )
+                        ],
+                    }
+                )
             )
     (source / "evaluation/predictions.jsonl").write_text(
         "".join(r.model_dump_json() + "\n" for r in predictions), encoding="utf-8"

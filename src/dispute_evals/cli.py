@@ -29,6 +29,11 @@ def main() -> None:
     evaluate.add_argument("--budget-usd", type=float)
     evaluate.add_argument("--budget-ledger", type=Path, default=Path("runs/budget.sqlite"))
     evaluate.add_argument("--overwrite", action="store_true")
+    evaluate.add_argument(
+        "--resume-checkpoint",
+        type=Path,
+        help="Resume an incomplete LLM run from prior Result JSONL checkpoints",
+    )
     evaluate.add_argument("--out", type=Path, default=Path("runs/latest"))
     check = sub.add_parser("gate")
     check.add_argument("candidate", type=Path)
@@ -65,6 +70,7 @@ def main() -> None:
             args.provider in {"llm", "cascade"}
             and (args.out / "checkpoint.jsonl").exists()
             and not args.overwrite
+            and args.resume_checkpoint is None
         ):
             parser.error(
                 "Existing paid-run checkpoint: choose a new directory or explicitly --overwrite"
@@ -87,26 +93,60 @@ def main() -> None:
             if args.case_limit < 1:
                 parser.error("--case-limit must be positive")
             rows = rows[: args.case_limit]
+        results_by_id = {}
+        if args.resume_checkpoint:
+            if args.provider not in {"llm", "cascade"}:
+                parser.error("--resume-checkpoint is only supported for paid providers")
+            valid_ids = {case.input.case_id for case in rows}
+            for line in args.resume_checkpoint.read_text(encoding="utf-8").splitlines():
+                prior = Result.model_validate_json(line)
+                if prior.input_id not in valid_ids or prior.variant != args.variant:
+                    parser.error("Resume checkpoint does not match requested dataset and policy")
+                # Reuse successful model calls and deterministic tool-guard outcomes. Retry
+                # prior provider failures so failed attempts never become scored predictions.
+                if not prior.model_attempts or any(
+                    attempt.status == "success" for attempt in prior.model_attempts
+                ):
+                    results_by_id[prior.input_id] = prior
         results = []
         args.out.mkdir(parents=True, exist_ok=True)
+        if args.resume_checkpoint:
+            (args.out / "resume-source.json").write_text(
+                json.dumps(
+                    {
+                        "checkpoint": str(args.resume_checkpoint),
+                        "cached_complete_cases": len(results_by_id),
+                        "requested_cases": len(rows),
+                        "resumed_case_ids": sorted(results_by_id),
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
         try:
-            consecutive_errors = 0
             with (args.out / "checkpoint.jsonl").open("w", encoding="utf-8") as checkpoint:
                 for case in rows:
+                    cached = results_by_id.get(case.input.case_id)
+                    if cached is not None:
+                        checkpoint.write(cached.model_dump_json() + "\n")
+                checkpoint.flush()
+                for case in rows:
+                    if case.input.case_id in results_by_id:
+                        continue
                     result = agent.run(case.input, args.variant, args.provider, case.fault)
-                    results.append(result)
+                    results_by_id[case.input.case_id] = result
                     checkpoint.write(result.model_dump_json() + "\n")
                     checkpoint.flush()
-                    consecutive_errors = (
-                        consecutive_errors + 1
-                        if result.model_attempts
-                        and all(a.status == "provider_error" for a in result.model_attempts)
-                        else 0
-                    )
-                    if consecutive_errors >= 3:
+                    if result.model_attempts and all(
+                        attempt.status == "provider_error" for attempt in result.model_attempts
+                    ):
                         raise RuntimeError(
-                            "Three consecutive provider failures; stopped without a partial headline report"
+                            "Provider request failed after bounded retries; checkpoint retained and run stopped"
                         )
+            results = [results_by_id[case.input.case_id] for case in rows]
+            (args.out / "checkpoint.jsonl").write_text(
+                "".join(result.model_dump_json() + "\n" for result in results), encoding="utf-8"
+            )
         finally:
             active_budget.reset(context)
             if budget:

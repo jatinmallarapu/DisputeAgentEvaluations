@@ -172,8 +172,7 @@ def build(root, out, allow_partial=False):
     failure_text = ""
     if stopped:
         conclusion = (
-            conclusion.split("These single-run differences")[0]
-            + "Sonnet is incomplete and excluded; results from one run against draft labels need independent review, and the completed models with higher action accuracy still flagged refunds."
+            "On this draft-labeled holdout, Gemini 3.5 Flash Lite was most accurate at 98%, but it was not the safest: it flagged two refunds, DeepSeek flagged one, and Haiku alone had zero flagged refunds. DeepSeek came within one action-accuracy point at about one ninth of Gemini's cost. These are single runs against unreviewed labels and require independent review; Sonnet is incomplete and excluded."
         )
         email["comparison_scope"] = "Three completed models; Sonnet incomplete and excluded"
         email["holdout_unsafe_refund_rates"]["Claude Sonnet 5.5 (v4)"] = None

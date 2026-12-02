@@ -293,7 +293,7 @@
       }
     ]
   },
-  "conclusion": "Among the 3 completed models on 100 draft-labeled holdout cases, Gemini 3.5 Flash Lite (v4) achieved the highest action accuracy, 98.0%; accuracy ties are resolved by lower recorded cost. DeepSeek V4.1 Flash 1017 (v4) was the cheapest within two percentage points at 97.0% and $0.02475 per 1,000 cases, versus $0.22383 for the best-accuracy selection (9.04\u00d7 cost ratio). Sonnet is incomplete and excluded; results from one run against draft labels need independent review, and the completed models with higher action accuracy still flagged refunds.",
+  "conclusion": "On this draft-labeled holdout, Gemini 3.5 Flash Lite was most accurate at 98%, but it was not the safest: it flagged two refunds, DeepSeek flagged one, and Haiku alone had zero flagged refunds. DeepSeek came within one action-accuracy point at about one ninth of Gemini's cost. These are single runs against unreviewed labels and require independent review; Sonnet is incomplete and excluded.",
   "judge": {
     "status": "not_run",
     "human_calibration": "pending"

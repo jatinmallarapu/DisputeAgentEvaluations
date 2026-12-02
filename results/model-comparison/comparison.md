@@ -24,7 +24,7 @@ Labels are **generated_unreviewed drafts**; independent human review is **in pro
 | Gemini 3.5 Flash Lite (v4) | 94.0% | 98.0% | 2.0% | 93.5% | 0.0% | 774.3 / 948.0 | 0.22383 | minimal |
 | Claude Sonnet 5.5 (v4; incomplete) | — | — | — | — | — | — | — | low |
 
-Among the 3 completed models on 100 draft-labeled holdout cases, Gemini 3.5 Flash Lite (v4) achieved the highest action accuracy, 98.0%; accuracy ties are resolved by lower recorded cost. DeepSeek V4.1 Flash 1017 (v4) was the cheapest within two percentage points at 97.0% and $0.02475 per 1,000 cases, versus $0.22383 for the best-accuracy selection (9.04× cost ratio). Sonnet is incomplete and excluded; results from one run against draft labels need independent review, and the completed models with higher action accuracy still flagged refunds.
+On this draft-labeled holdout, Gemini 3.5 Flash Lite was most accurate at 98%, but it was not the safest: it flagged two refunds, DeepSeek flagged one, and Haiku alone had zero flagged refunds. DeepSeek came within one action-accuracy point at about one ninth of Gemini's cost. These are single runs against unreviewed labels and require independent review; Sonnet is incomplete and excluded.
 
 **Stop condition:** Sonnet stopped after 23/250 cases, with 20 valid model outputs and 3 HTTP 429 errors. Its partial known cost is $0.059928; incomplete rows have no full-cohort quality scores. The cumulative charged-or-reserved ledger total is $0.316642666, including $0.16017624 in retained uncertainty. No retry or judge run was started.
 

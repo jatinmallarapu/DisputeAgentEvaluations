@@ -3,6 +3,7 @@
 import json
 import math
 import os
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -59,6 +60,18 @@ def prepare():
     limit = int(os.environ["INPUT_CASE_LIMIT"])
     if not 1 <= limit <= 250:
         raise ValueError("case_limit must be between 1 and 250")
+    resume_run_id = os.getenv("INPUT_RESUME_RUN_ID", "").strip()
+    resume_artifact = os.getenv("INPUT_RESUME_ARTIFACT_NAME", "").strip()
+    if bool(resume_run_id) != bool(resume_artifact):
+        raise ValueError("Resume run ID and artifact name must be supplied together")
+    if resume_run_id and (
+        not resume_run_id.isdigit()
+        or not resume_artifact.startswith(f"model-comparison-{resume_run_id}-")
+        or not re.fullmatch(r"model-comparison-\d+-\d+", resume_artifact)
+        or model != "anthropic/claude-sonnet-5.5"
+        or limit != 250
+    ):
+        raise ValueError("Resume is limited to a 250-case Sonnet run and its exact artifact")
     buckets = defaultdict(list)
     for path in (Path("data/cases.jsonl"), Path("data/holdout.jsonl")):
         for line in path.read_text(encoding="utf-8").splitlines():

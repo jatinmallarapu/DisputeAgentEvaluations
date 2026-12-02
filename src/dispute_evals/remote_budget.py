@@ -157,7 +157,7 @@ class AllocatedGitHubBudget:
     """Reserve one bounded envelope globally, then enforce every call locally within it.
 
     A killed job retains the entire remote envelope; it never frees unrecorded spend.
-    Only normal finalization releases unused capacity. No model request is retried.
+    Only normal finalization releases unused capacity. Retries reserve each request separately.
     """
 
     def __init__(self, path, limit):
@@ -174,7 +174,10 @@ class AllocatedGitHubBudget:
 
     def allocate(self):
         data, sha = self.remote.read()
-        available = self.remote.limit - self.remote.used(data)
+        stop_limit = float(os.getenv("DISPUTE_STUDY_STOP_USD", self.remote.limit))
+        if not math.isfinite(stop_limit) or stop_limit <= 0 or stop_limit > self.remote.limit:
+            raise BudgetExceeded("Invalid study stop limit")
+        available = stop_limit - self.remote.used(data)
         if available <= 0:
             raise BudgetExceeded("Shared $10 cap exhausted; no request sent")
         self.amount = min(self.amount, available)

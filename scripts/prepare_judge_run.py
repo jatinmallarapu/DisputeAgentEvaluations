@@ -32,6 +32,11 @@ def select(source=Path("runs/source"), out=Path("runs/judge")):
         raise ValueError("Source predictions are incomplete")
     if any(p.variant != "v4" or p.provider != "llm" for p in predictions):
         raise ValueError("Predictions do not match the declared run")
+    source_models = {
+        attempt.model for prediction in predictions for attempt in prediction.model_attempts
+    }
+    if source_models != {"anthropic/claude-haiku-5.5"}:
+        raise ValueError("The judge source must be the completed Haiku comparison")
     if (
         sum(c.split == "candidate_eval" for c in rows) != 150
         or sum(c.split == "holdout_candidate" for c in rows) != 100

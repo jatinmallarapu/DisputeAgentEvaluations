@@ -22,15 +22,24 @@ on:
         required: true
         default: 10
         type: number
+      resume_run_id:
+        description: Prior incomplete Sonnet workflow run ID (leave blank for a fresh run)
+        required: false
+        type: string
+      resume_artifact_name:
+        description: Exact checkpoint artifact name from the prior run
+        required: false
+        type: string
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: dispute-model-study-shared-budget
   cancel-in-progress: false
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 360
     env:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
@@ -51,7 +60,26 @@ jobs:
           INPUT_INPUT_PRICE: ${{ inputs.input_price_per_million }}
           INPUT_OUTPUT_PRICE: ${{ inputs.output_price_per_million }}
           INPUT_CASE_LIMIT: ${{ inputs.case_limit }}
+          INPUT_RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+          INPUT_RESUME_ARTIFACT_NAME: ${{ inputs.resume_artifact_name }}
         run: python scripts/actions_comparison.py
+      - name: Download prior checkpoint for an approved resume
+        if: ${{ inputs.resume_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.resume_run_id }}
+          name: ${{ inputs.resume_artifact_name }}
+          path: runs/prior-sonnet
+      - name: Validate checkpoint provenance and cached responses
+        if: ${{ inputs.resume_run_id != '' }}
+        env:
+          INPUT_RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+          INPUT_RESUME_ARTIFACT_NAME: ${{ inputs.resume_artifact_name }}
+        run: |
+          python scripts/validate_resume.py
+          mkdir -p runs/manual/resume-origin
+          cp -R runs/prior-sonnet/. runs/manual/resume-origin/
       - name: Evaluate within the shared ten dollar budget
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
@@ -61,8 +89,15 @@ jobs:
           OUTPUT_PRICE_PER_MILLION: ${{ inputs.output_price_per_million }}
           LLM_OUTPUT_MODE: json_schema
           DISPUTE_SHARED_BUDGET: github
+          DISPUTE_STUDY_STOP_USD: '5'
           GH_TOKEN: ${{ github.token }}
-        run: python -m dispute_evals.cli evaluate --variant v4 --provider llm --dataset runs/manual/cases.jsonl --budget-usd 10 --out runs/manual/evaluation
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+        run: |
+          if [ -n "$RESUME_RUN_ID" ]; then
+            python -m dispute_evals.cli evaluate --variant v4 --provider llm --dataset runs/manual/cases.jsonl --budget-usd 10 --resume-checkpoint runs/prior-sonnet/evaluation/checkpoint.jsonl --out runs/manual/evaluation
+          else
+            python -m dispute_evals.cli evaluate --variant v4 --provider llm --dataset runs/manual/cases.jsonl --budget-usd 10 --out runs/manual/evaluation
+          fi
       - name: Compare recorded cost with projection
         if: always()
         run: |

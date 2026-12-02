@@ -1,7 +1,8 @@
 # Manual model comparisons
 
-No paid run has been triggered. The workflow runs only through workflow_dispatch.
-Open Actions → Manual model comparison → Run workflow; choose main and start with
+The workflow runs only through workflow_dispatch. The measured model comparisons
+and their current completion status are summarized at the top of the README. Open
+Actions → Manual model comparison → Run workflow; choose main and start with
 DeepSeek V4.1 Flash 1017, prices 0.02 / 0.20 and case_limit 10. Inputs are validated against
 the free live catalog before any paid request. No .env is created or read.
 
@@ -56,8 +57,8 @@ model requests. SHA compare-and-swap rejects competing writers. Historical per-c
 entries remain intact and count against the same $10 cap.
 
 This uses two content writes per normal run rather than two per model call, avoiding
-GitHub's content-generation limits for the 250-case jobs. No inference is retried by
-this accounting change. OpenRouter-reported usage.cost takes precedence when present.
+GitHub's content-generation limits for the 250-case jobs. OpenRouter-reported
+usage.cost takes precedence when present.
 Reasoning settings and token-price caps are unchanged. Do not delete/reset the
 budget branch. An account-side OpenRouter key limit remains the final safeguard for
 other uses of the key and provider-side billing anomalies.
@@ -220,7 +221,13 @@ stop-on-any-failure rule. No automatic retry or policy change was made.
 Known recorded spend, including the successful pilot and partial Sonnet run, is
 $0.156466426. The ledger retains $0.16017624 in uncertain reservations, for a
 charged-or-reserved total of $0.316642666. Unknown billing is not treated as zero.
-Any later Sonnet resume and Haiku-sourced judge require new authorization. A resume
-should preserve the twenty successful cached outputs and use rate-limit-aware
-pacing/backoff for the remaining 230 cases, rather than paying to regenerate the
-completed outputs. That resume has not been implemented or started.
+The next authorized run can resume from the failed artifact by setting its run ID
+and exact artifact name on the manual workflow. Before making a paid request, the
+job verifies the frozen cases, Sonnet model identity, and 20 cached successful
+outputs. It reuses those outputs and evaluates the remaining 230 cases, including
+the three previously throttled cases. HTTP 429 responses receive at most five
+retries, honor Retry-After, and otherwise use exponential backoff. Each attempt has
+its own shared-ledger reservation. The run stops on any exhausted provider failure,
+invalid-output rate above 10%, cost above twice projection, or cumulative
+charged/reserved amount above $5. The separate ten-dollar global cap remains in
+force. The retry and judge have not started yet.

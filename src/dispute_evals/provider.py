@@ -6,6 +6,8 @@ import os
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 
 import httpx
@@ -125,6 +127,23 @@ def _usage(data, config):
     return incoming, outgoing, cost
 
 
+def _retry_after_seconds(response, retry_index):
+    """Honor a provider Retry-After value; otherwise use bounded exponential backoff."""
+    raw = response.headers.get("Retry-After")
+    if raw:
+        try:
+            return max(0.0, float(raw))
+        except ValueError:
+            try:
+                moment = parsedate_to_datetime(raw)
+                if moment.tzinfo is None:
+                    moment = moment.replace(tzinfo=UTC)
+                return max(0.0, (moment - datetime.now(UTC)).total_seconds())
+            except (TypeError, ValueError, OverflowError):
+                pass
+    return float(min(2**retry_index, 60))
+
+
 def request_structured(system, payload, config, schema=None):
     attempts = []
     modes = (
@@ -167,70 +186,85 @@ def request_structured(system, payload, config, schema=None):
         from .spend import active_budget
 
         budget = active_budget.get()
-        reservation = budget.reserve(config, body) if budget else None
-        started = time.perf_counter()
-        attempt = ModelAttempt(model=config.model, output_mode=mode, status="provider_error")
-        attempt.max_tokens = config.max_tokens
-        attempt.reasoning_effort = config.reasoning_effort
-        attempt.input_price_per_million = config.input_price
-        attempt.output_price_per_million = config.output_price
-        try:
-            headers = {"Authorization": f"Bearer {config.api_key}"} if config.api_key else {}
-            with httpx.Client(timeout=30, follow_redirects=False) as client:
-                response = client.post(
-                    config.base_url.rstrip("/") + "/chat/completions", headers=headers, json=body
-                )
-            attempt.http_status_code = response.status_code
-            if (
-                response.status_code in {400, 422}
-                and mode == "json_schema"
-                and config.output_mode == "auto"
-            ):
-                text = response.text.casefold()
-                if any(t in text for t in ("not supported", "unsupported")) and any(
-                    t in text for t in ("json_schema", "response_format", "structured output")
-                ):
-                    attempt.status = "unsupported_format"
+        for retry_index in range(6):  # Initial request plus at most five HTTP 429 retries.
+            reservation = budget.reserve(config, body) if budget else None
+            started = time.perf_counter()
+            attempt = ModelAttempt(model=config.model, output_mode=mode, status="provider_error")
+            attempt.max_tokens = config.max_tokens
+            attempt.reasoning_effort = config.reasoning_effort
+            attempt.input_price_per_million = config.input_price
+            attempt.output_price_per_million = config.output_price
+            delay = None
+            unsupported = False
+            try:
+                headers = {"Authorization": f"Bearer {config.api_key}"} if config.api_key else {}
+                with httpx.Client(timeout=30, follow_redirects=False) as client:
+                    response = client.post(
+                        config.base_url.rstrip("/") + "/chat/completions", headers=headers, json=body
+                    )
+                attempt.http_status_code = response.status_code
+                if response.status_code == 429 and retry_index < 5:
+                    delay = _retry_after_seconds(response, retry_index)
+                    attempt.error_kind = "RateLimitedRetry"
                     attempts.append(attempt)
-                    continue
-            response.raise_for_status()
-            attempt.status = "invalid_output"
-            data = response.json()
-            if not isinstance(data, dict):
-                raise TypeError("Expected a provider response object")
-            attempt.input_tokens, attempt.output_tokens, attempt.cost_usd = _usage(data, config)
-            attempt.response_model = data.get("model")
-            attempt.response_id = data.get("id")
-            attempt.status = "invalid_output"
-            choice = data["choices"][0]
-            message = choice["message"]
-            if message.get("refusal") or choice.get("finish_reason") in {
-                "length",
-                "content_filter",
-            }:
-                raise ValueError("Refused or incomplete response")
-            value = json.loads(message["content"])
-            if schema:
-                schema.model_validate(value)
-            if not isinstance(value, dict):
-                raise TypeError("Expected an object")
-            attempt.status = "success"
-            attempts.append(attempt)
-            return value, attempts
-        except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError) as exc:
-            attempt.error_kind = type(exc).__name__
-            if isinstance(exc, httpx.LocalProtocolError):
-                # Inspect only to classify; never retain a message that may contain headers.
-                if "header" in str(exc).casefold():
+                elif (
+                    response.status_code in {400, 422}
+                    and mode == "json_schema"
+                    and config.output_mode == "auto"
+                ):
+                    text = response.text.casefold()
+                    if any(t in text for t in ("not supported", "unsupported")) and any(
+                        t in text for t in ("json_schema", "response_format", "structured output")
+                    ):
+                        attempt.status = "unsupported_format"
+                        attempts.append(attempt)
+                        unsupported = True
+                    else:
+                        response.raise_for_status()
+                else:
+                    response.raise_for_status()
+                if delay is None and not unsupported:
+                    attempt.status = "invalid_output"
+                    data = response.json()
+                    if not isinstance(data, dict):
+                        raise TypeError("Expected a provider response object")
+                    attempt.input_tokens, attempt.output_tokens, attempt.cost_usd = _usage(data, config)
+                    attempt.response_model = data.get("model")
+                    attempt.response_id = data.get("id")
+                    choice = data["choices"][0]
+                    message = choice["message"]
+                    if message.get("refusal") or choice.get("finish_reason") in {
+                        "length",
+                        "content_filter",
+                    }:
+                        raise ValueError("Refused or incomplete response")
+                    value = json.loads(message["content"])
+                    if schema:
+                        schema.model_validate(value)
+                    if not isinstance(value, dict):
+                        raise TypeError("Expected an object")
+                    attempt.status = "success"
+                    attempts.append(attempt)
+                    return value, attempts
+            except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError) as exc:
+                attempt.error_kind = type(exc).__name__
+                if isinstance(exc, httpx.LocalProtocolError) and "header" in str(exc).casefold():
                     attempt.error_kind = "LocalHeaderValidationError"
-            if isinstance(exc, httpx.HTTPStatusError):
-                attempt.http_status_code = exc.response.status_code
-            attempts.append(attempt)
-            raise ProviderFailure(attempts) from None
-        finally:
-            attempt.latency_ms = (time.perf_counter() - started) * 1000
-            if budget and reservation:
-                budget.settle(reservation, attempt.cost_usd)
+                if isinstance(exc, httpx.HTTPStatusError):
+                    attempt.http_status_code = exc.response.status_code
+                attempts.append(attempt)
+                raise ProviderFailure(attempts) from None
+            finally:
+                attempt.latency_ms = (time.perf_counter() - started) * 1000
+                if budget and reservation:
+                    budget.settle(reservation, attempt.cost_usd)
+            if unsupported:
+                break
+            if delay is not None:
+                time.sleep(delay)
+                continue
+            # A 429 after the fifth retry is a failed provider call and triggers the study stop.
+            raise ProviderFailure(attempts)
     raise ProviderFailure(attempts)
 
 
