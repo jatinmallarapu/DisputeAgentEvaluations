@@ -1,0 +1,11 @@
+{
+  "run_id": 46780139799,
+  "run_url": "https://github.com/jatinmallarapu/DisputeAgentEvaluations/actions/runs/46780139799",
+  "source_commit": "cbb906d30bd69a950345f31a6d72800019752ceb",
+  "artifact_id": 15555614054,
+  "artifact_name": "model-comparison-46780139799-1",
+  "artifact_sha256": "2bbe34d6092bcab1a970fabd22a2ceedf2ffb3b2f9548f80f86287989ab2ed7e",
+  "model": "anthropic/claude-haiku-5.5",
+  "variant": "v4",
+  "label_status": "generated_unreviewed"
+}\n
