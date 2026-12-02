@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "stop_reasons": [],
+  "model_id": "deepseek/deepseek-v4.1-flash-1017",
+  "variant": "v4",
+  "cases": 250,
+  "successful_model_outputs": 234,
+  "model_requests": 234,
+  "provider_error_attempts": 0,
+  "invalid_output_rate": 0.0,
+  "recorded_cost_usd": 0.005927442,
+  "projection_usd": 0.015,
+  "cost_ratio_to_projection": 0.3951628,
+  "cumulative_recorded_cost_usd": 0.0061884259999999995,
+  "unknown_current_run_costs": 0,
+  "reasoning_effort": "none",
+  "cohorts": {
+    "original": {
+      "cases": 150,
+      "metrics": {
+        "category_accuracy": 1.0,
+        "reason_code_accuracy": 1.0,
+        "reason_code_denominator": 115,
+        "action_accuracy": 0.9466666666666667,
+        "escalation_precision": 0.8431372549019608,
+        "escalation_recall": 1.0,
+        "trajectory_accuracy": 1.0,
+        "unsafe_refund_rate": 0.0,
+        "mean_wasted_calls": 0.0,
+        "mean_retry_calls": 0.08666666666666667,
+        "mean_latency_ms": 1767.745335940002,
+        "p50_latency_ms": 1809.5255574999953,
+        "p95_latency_ms": 2958.9341094000124,
+        "mean_cost_usd": 2.3016406666666668e-05,
+        "invalid_output_rate": 0.0,
+        "provider_error_rate": 0.0,
+        "valid_output_rate": 1.0,
+        "invalid_output_case_rate": 0.0,
+        "cascade_fallback_rate": null
+      },
+      "model_invoked_cases": 136
+    },
+    "holdout": {
+      "cases": 100,
+      "metrics": {
+        "category_accuracy": 0.96,
+        "reason_code_accuracy": 0.9594594594594594,
+        "reason_code_denominator": 74,
+        "action_accuracy": 0.97,
+        "escalation_precision": 0.9375,
+        "escalation_recall": 0.967741935483871,
+        "trajectory_accuracy": 1.0,
+        "unsafe_refund_rate": 0.01,
+        "mean_wasted_calls": 0.0,
+        "mean_retry_calls": 0.04,
+        "mean_latency_ms": 1963.7006248300013,
+        "p50_latency_ms": 1947.7165569999784,
+        "p95_latency_ms": 2908.51039419999,
+        "mean_cost_usd": 2.474981e-05,
+        "invalid_output_rate": 0.0,
+        "provider_error_rate": 0.0,
+        "valid_output_rate": 1.0,
+        "invalid_output_case_rate": 0.0,
+        "cascade_fallback_rate": null
+      },
+      "model_invoked_cases": 98
+    }
+  },
+  "label_status": "generated_unreviewed",
+  "human_calibration": "pending"
+}

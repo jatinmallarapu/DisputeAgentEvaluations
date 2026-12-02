@@ -1,0 +1,11 @@
+{
+  "cap_usd": 10,
+  "charged_or_reserved_usd": 0.006974666,
+  "requests": 247,
+  "uncertain_billing_requests": 3,
+  "open_allocations": 0,
+  "scope": "Shared Actions evaluations and judges; provider account limit is the final billing safeguard",
+  "run_allocation_usd": 0.03,
+  "run_spend_or_reservations_usd": 0.005927442,
+  "run_requests": 234
+}
