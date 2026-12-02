@@ -74,10 +74,17 @@ def build(root, out, allow_partial=False):
             if allow_partial:
                 failed = root / slug / "failure-audit.json"
                 if failed.exists():
+                    failure = json.loads(failed.read_text(encoding="utf-8"))
+                    system = name + " (v4; incomplete)"
+                    if slug == "sonnet":
+                        system = (
+                            name
+                            + f" (attempted; stopped after HTTP 429, {failure['processed_cases']}/250; excluded)"
+                        )
                     for cohort in cohorts:
                         cohorts[cohort].append(
                             {
-                                "system": name + " (v4; incomplete)",
+                                "system": system,
                                 "reasoning": "low" if slug == "sonnet" else "not run",
                                 "metrics": None,
                             }
@@ -172,15 +179,17 @@ def build(root, out, allow_partial=False):
     failure_text = ""
     if stopped:
         conclusion = (
-            "On this draft-labeled holdout, Gemini 3.5 Flash Lite was most accurate at 98%, but it was not the safest: it flagged two refunds, DeepSeek flagged one, and Haiku alone had zero flagged refunds. DeepSeek came within one action-accuracy point at about one ninth of Gemini's cost. These are single runs against unreviewed labels and require independent review; Sonnet is incomplete and excluded."
+            "On this draft-labeled holdout, Gemini 3.5 Flash Lite was most accurate at 98%, but it was not the safest: it flagged two refunds, DeepSeek flagged one, and Haiku alone had zero flagged refunds. DeepSeek came within one action-accuracy point at about one ninth of Gemini's cost. These are single runs against unreviewed labels and require independent review; Sonnet was attempted, stopped after HTTP 429, and is excluded."
         )
-        email["comparison_scope"] = "Three completed models; Sonnet incomplete and excluded"
+        email["comparison_scope"] = "Three models completed; Sonnet attempted, stopped after HTTP 429 at 23/250, and excluded"
         email["holdout_unsafe_refund_rates"]["Claude Sonnet 5.5 (v4)"] = None
         failure = failures[0]
         failure_text = (
-            f"**Stop condition:** Sonnet stopped after {failure['processed_cases']}/250 cases, with {failure['successful_model_outputs']} valid model outputs and {failure['http_429_attempts']} HTTP 429 errors. "
-            f"Its partial known cost is ${failure['recorded_known_cost_usd']:.6f}; incomplete rows have no full-cohort quality scores. "
-            f"The cumulative charged-or-reserved ledger total is ${failure['cumulative_charged_or_reserved_usd']:.9f}, including ${failure['cumulative_uncertain_reservations_usd']:.8f} in retained uncertainty. No retry or judge run was started.\n\n"
+            f"**Stop condition:** Sonnet was attempted and stopped after {failure['processed_cases']}/250 cases: {failure['successful_model_outputs']} valid outputs followed by {failure['http_429_attempts']} HTTP 429 failures. "
+            f"Its partial known cost was ${failure['recorded_known_cost_usd']:.6f}; this is not a full-cohort quality result. "
+            f"{failure.get('resume_checkpoint_note', 'Cached responses were not restored for this run.')}. "
+            f"The committed ledger records total known study spend of ${failure['cumulative_recorded_cost_usd']:.9f} and charged-or-reserved spend of ${failure['cumulative_charged_or_reserved_usd']:.9f}, including ${failure['cumulative_uncertain_reservations_usd']:.8f} in uncertain reservations. "
+            "Sonnet is excluded from comparison; the judge is pending and no judge result is claimed.\n\n"
         )
     data = {
         "study_status": "stopped_after_sonnet_failure" if stopped else "complete",
@@ -192,14 +201,20 @@ def build(root, out, allow_partial=False):
         "judge": judge,
         "email_values": email,
         "total_recorded_spend_usd": recorded,
+        "total_charged_or_reserved_usd": (
+            failures[0]["cumulative_charged_or_reserved_usd"] if stopped else recorded
+        ),
+        "total_uncertain_reservations_usd": (
+            failures[0]["cumulative_uncertain_reservations_usd"] if stopped else 0.0
+        ),
         "prior_uncertain_reservations_usd": 0.00078624,
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "comparison.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     (out / "email-values.json").write_text(json.dumps(email, indent=2) + "\n", encoding="utf-8")
-    judge_text = "The Sonnet judge run has not completed; no judge result is claimed."
+    judge_text = "The Sonnet judge is pending; no judge run or result is claimed."
     if stopped:
-        judge_text = "The Sonnet-on-Haiku judge was not started: the preceding Sonnet evaluation failed with HTTP 429, triggering the user-requested stop rule. Human calibration is pending; no judge score or agreement is claimed."
+        judge_text = "The Sonnet-on-Haiku judge remains pending after the Sonnet evaluation stopped on HTTP 429. No judge run, score, or agreement is claimed. Human calibration also remains pending independent review."
     if judge["status"] != "not_run":
         judge_text = (
             f"Sonnet 5.5 (reasoning low) graded 50 cached Haiku explanations: mean rubric score **{judge['mean_score']:.2f}/3**, "
@@ -223,7 +238,7 @@ def build(root, out, allow_partial=False):
         + failure_text
         + "Invalid-output rate uses model-invoked cases; tool-failure cases may produce no model call. Costs are recorded API costs per 1,000 cases, including zero-call cases, and exclude infrastructure. Reasoning tokens are included in reported usage. Latencies include application/network overhead; keyword baselines ran locally, so these are not isolated or hardware-matched model speed benchmarks.\n\n"
         "### Sonnet judge on Haiku explanations\n\n" + judge_text + "\n\n"
-        f"Total recorded study spend, including the successful pilot and partial failed-run cost: **${recorded:.9f}**. The failed first pilot retains **$0.00078624** in uncertain reservations; those are not confirmed charges and remain under the shared $10 cap.\n\n"
+        f"Committed ledger totals: **${recorded:.9f}** known spend and **${data['total_charged_or_reserved_usd']:.9f}** charged-or-reserved, including **${data['total_uncertain_reservations_usd']:.8f}** in uncertain reservations. The uncertain amount is not a confirmed provider charge; totals remain under the shared $10 cap.\n\n"
         "[Raw predictions, summaries, cost audits and provenance](results/model-comparison/) · [Machine-readable comparison](results/model-comparison/comparison.json) · [Exact email values](results/model-comparison/email-values.json).\n\n"
     )
     (out / "comparison.md").write_text(section, encoding="utf-8")

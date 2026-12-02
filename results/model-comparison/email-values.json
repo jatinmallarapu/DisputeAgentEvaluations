@@ -16,5 +16,5 @@
   "best_accuracy_ties": [
     "Gemini 3.5 Flash Lite (v4)"
   ],
-  "comparison_scope": "Three completed models; Sonnet incomplete and excluded"
+  "comparison_scope": "Three models completed; Sonnet attempted, stopped after HTTP 429 at 23/250, and excluded"
 }

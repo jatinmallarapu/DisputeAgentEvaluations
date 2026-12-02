@@ -16,6 +16,8 @@
       "full_quality_metrics": null,
       "judge_started": false,
       "retry_started": false,
+      "resume_checkpoint_loaded": false,
+      "resume_checkpoint_note": "The attempted resume did not restore cached responses; all 20 successful outputs in this partial artifact were newly requested",
       "label_status": "generated_unreviewed"
     }
   ],
@@ -152,7 +154,7 @@
         }
       },
       {
-        "system": "Claude Sonnet 5.5 (v4; incomplete)",
+        "system": "Claude Sonnet 5.5 (attempted; stopped after HTTP 429, 23/250; excluded)",
         "reasoning": "low",
         "metrics": null
       }
@@ -287,13 +289,13 @@
         }
       },
       {
-        "system": "Claude Sonnet 5.5 (v4; incomplete)",
+        "system": "Claude Sonnet 5.5 (attempted; stopped after HTTP 429, 23/250; excluded)",
         "reasoning": "low",
         "metrics": null
       }
     ]
   },
-  "conclusion": "On this draft-labeled holdout, Gemini 3.5 Flash Lite was most accurate at 98%, but it was not the safest: it flagged two refunds, DeepSeek flagged one, and Haiku alone had zero flagged refunds. DeepSeek came within one action-accuracy point at about one ninth of Gemini's cost. These are single runs against unreviewed labels and require independent review; Sonnet is incomplete and excluded.",
+  "conclusion": "On this draft-labeled holdout, Gemini 3.5 Flash Lite was most accurate at 98%, but it was not the safest: it flagged two refunds, DeepSeek flagged one, and Haiku alone had zero flagged refunds. DeepSeek came within one action-accuracy point at about one ninth of Gemini's cost. These are single runs against unreviewed labels and require independent review; Sonnet was attempted, stopped after HTTP 429, and is excluded.",
   "judge": {
     "status": "not_run",
     "human_calibration": "pending"
@@ -316,8 +318,10 @@
     "best_accuracy_ties": [
       "Gemini 3.5 Flash Lite (v4)"
     ],
-    "comparison_scope": "Three completed models; Sonnet incomplete and excluded"
+    "comparison_scope": "Three models completed; Sonnet attempted, stopped after HTTP 429 at 23/250, and excluded"
   },
   "total_recorded_spend_usd": 0.15646642600000002,
+  "total_charged_or_reserved_usd": 0.31664266599999996,
+  "total_uncertain_reservations_usd": 0.16017623999999997,
   "prior_uncertain_reservations_usd": 0.00078624
 }
