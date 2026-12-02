@@ -179,7 +179,7 @@ cases is not a guarantee of real-world safety or financial eligibility.
 [Corrected reports and predictions](artifacts/v4-narrow-study/) ·
 [Re-baseline provenance](artifacts/v4-baseline.provenance.json). The original v3
 baseline is unchanged; the v4 baseline was updated only through the explicit
-`rebaseline --confirm --reason` command. Paid full runs await approval of this table.
+`rebaseline --confirm --reason` command. The approved live study is reported above; further paid work is paused after the Sonnet failure.
 
 Manual LLM comparisons default to v4 and the DeepSeek ten-case pilot. Approved
 reasoning modes and output allowances are in [the run guide](docs/manual-model-comparison.md).
@@ -325,7 +325,7 @@ Set `JUDGE_MODEL` separately. The judge grades evidence support, the risk versus
 authorization distinction, and recommendation-only wording on a 0–3 rubric. It
 does not replace exact decision graders. The default `--backend rubric` is a
 mechanical checker, **not an LLM judge**. Provider requests are tested with an HTTP
-mock; paid model performance and judge agreement remain unmeasured.
+mock; three live model comparisons are reported above, while judge agreement remains unmeasured.
 
 The customer simulator allows at most one clarification turn. It uses private
 synthetic facts, with a scripted mode for reproducibility and an optional model
