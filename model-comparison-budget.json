@@ -124,6 +124,16 @@
       "uncertain_requests": 0,
       "run_id": "46781203439",
       "settlement_basis": "Actual known charges plus retained local reservations"
+    },
+    {
+      "id": "84cfebfd1aed476bb267e401cc422f46",
+      "kind": "allocation",
+      "model": "run-envelope",
+      "reserved": 6.0,
+      "charged": null,
+      "request_count": 0,
+      "uncertain_requests": 0,
+      "run_id": "46782133444"
     }
   ]
 }
