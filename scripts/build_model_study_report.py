@@ -185,11 +185,11 @@ def build(root, out, allow_partial=False):
         email["holdout_unsafe_refund_rates"]["Claude Sonnet 5.5 (v4)"] = None
         failure = failures[0]
         failure_text = (
-            f"**Stop condition:** Sonnet was attempted and stopped after {failure['processed_cases']}/250 cases: {failure['successful_model_outputs']} valid outputs followed by {failure['http_429_attempts']} HTTP 429 failures. "
-            f"Its partial known cost was ${failure['recorded_known_cost_usd']:.6f}; this is not a full-cohort quality result. "
+            f"Sonnet was stopped after {failure['processed_cases']}/250 cases: {failure['successful_model_outputs']} valid outputs followed by {failure['http_429_attempts']} HTTP 429 failures. "
+            f"Its partial known cost was ${failure['recorded_known_cost_usd']:.4f}, with no full-cohort quality score. "
             f"{failure.get('resume_checkpoint_note', 'Cached responses were not restored for this run.')}. "
-            f"The committed ledger records total known study spend of ${failure['cumulative_recorded_cost_usd']:.9f} and charged-or-reserved spend of ${failure['cumulative_charged_or_reserved_usd']:.9f}, including ${failure['cumulative_uncertain_reservations_usd']:.8f} in uncertain reservations. "
-            "Sonnet is excluded from comparison; the judge is pending and no judge result is claimed.\n\n"
+            "The partial Sonnet cost is included in the total known-spend figure below. "
+            "The judge was not run.\n\n"
         )
     data = {
         "study_status": "stopped_after_sonnet_failure" if stopped else "complete",
@@ -222,23 +222,19 @@ def build(root, out, allow_partial=False):
             "Human calibration is pending independent review; agreement and Cohen’s kappa are not yet measured. Different models reduce direct self-grading, while shared-vendor bias remains possible."
         )
     section = (
-        (
-            "## Measured model study — stopped after Sonnet failure\n\n"
-            if stopped
-            else "## Measured four-model study\n\n"
-        )
-        + "Labels are **generated_unreviewed drafts**; independent human review is **in progress**. Cached predictions can be re-graded offline without new model calls. No label has been promoted to human_verified.\n\n"
-        "### Original 150 cases\n\n"
-        + table(cohorts["original"])
-        + "\n\n### Narrative holdout: 100 cases\n\n"
+        "## Live model comparison (3 models, v4 policy)\n\n"
+        "Labels are **generated_unreviewed drafts**; independent human review is **in progress**. Cached predictions can be re-graded offline without new model calls. No label has been promoted to human_verified.\n\n"
+        "### Narrative holdout: 100 cases\n\n"
         + table(cohorts["holdout"])
         + "\n\n"
         + conclusion
-        + "\n\n"
+        + "\n\n### Original 150 cases\n\n"
+        + table(cohorts["original"])
+        + "\n\n### Study notes\n\n"
         + failure_text
-        + "Invalid-output rate uses model-invoked cases; tool-failure cases may produce no model call. Costs are recorded API costs per 1,000 cases, including zero-call cases, and exclude infrastructure. Reasoning tokens are included in reported usage. Latencies include application/network overhead; keyword baselines ran locally, so these are not isolated or hardware-matched model speed benchmarks.\n\n"
-        "### Sonnet judge on Haiku explanations\n\n" + judge_text + "\n\n"
-        f"Committed ledger totals: **${recorded:.9f}** known spend and **${data['total_charged_or_reserved_usd']:.9f}** charged-or-reserved, including **${data['total_uncertain_reservations_usd']:.8f}** in uncertain reservations. The uncertain amount is not a confirmed provider charge; totals remain under the shared $10 cap.\n\n"
+        + "The Sonnet judge on Haiku explanations is pending; no judge run, score, or agreement is claimed. Human calibration also awaits independent review.\n\n"
+        "Invalid-output rate uses model-invoked cases; tool-failure cases may produce no model call. Costs are recorded API costs per 1,000 cases, including zero-call cases, and exclude infrastructure. Reasoning tokens are included in reported usage. Latencies include application/network overhead; keyword baselines ran locally, so these are not isolated or hardware-matched model speed benchmarks.\n\n"
+        f"Total known study spend: **${recorded:.4f}**. Total charged-or-reserved: **${data['total_charged_or_reserved_usd']:.4f}**, including **${data['total_uncertain_reservations_usd']:.4f}** in uncertain reservations; that uncertain amount is not a confirmed provider charge. The Sonnet partial cost is included in known spend. Totals remain under the shared $10 cap.\n\n"
         "[Raw predictions, summaries, cost audits and provenance](results/model-comparison/) · [Machine-readable comparison](results/model-comparison/comparison.json) · [Exact email values](results/model-comparison/email-values.json).\n\n"
     )
     (out / "comparison.md").write_text(section, encoding="utf-8")
@@ -274,3 +270,4 @@ if __name__ == "__main__":
             indent=2,
         )
     )
+
