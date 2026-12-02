@@ -17,6 +17,7 @@ jobs:
       - run: python -m pip install -e '.[dev]'
       - run: make lint
       - run: make test
+      - run: python scripts/verify_model_study.py
       - run: make gate
       - run: python -m dispute_evals.cli evaluate --variant v3 --dataset data/holdout.jsonl --out runs/holdout
       - run: python scripts/check_holdout.py

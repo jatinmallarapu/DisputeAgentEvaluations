@@ -1,0 +1,17 @@
+{
+  "status": "STOP",
+  "stop_reason": "Sonnet workflow failed after three consecutive HTTP 429 provider errors; user required stop on any run failure",
+  "run_id": 46782133444,
+  "processed_cases": 23,
+  "successful_model_outputs": 20,
+  "http_429_attempts": 3,
+  "unknown_cost_attempts": 3,
+  "recorded_known_cost_usd": 0.059928,
+  "cumulative_recorded_cost_usd": 0.156466426,
+  "cumulative_charged_or_reserved_usd": 0.31664266599999996,
+  "cumulative_uncertain_reservations_usd": 0.16017623999999997,
+  "full_quality_metrics": null,
+  "judge_started": false,
+  "retry_started": false,
+  "label_status": "generated_unreviewed"
+}

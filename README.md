@@ -1,5 +1,48 @@
 # Dispute Agent Evaluations
 
+<!-- MEASURED_MODEL_STUDY -->
+## Measured model study — stopped after Sonnet failure
+
+Labels are **generated_unreviewed drafts**; independent human review is **in progress**. Cached predictions can be re-graded offline without new model calls. No label has been promoted to human_verified.
+
+### Original 150 cases
+
+| System | Category accuracy | Action accuracy | Unsafe refund | Escalation recall | Invalid output | p50 / p95 ms | $ / 1k cases | Reasoning |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Keyword baseline v3 | 82.7% | 82.7% | 0.0% | 100.0% | — | 38.6 / 57.0 | 0.00000 | not applicable |
+| Keyword baseline v4 | 82.7% | 82.7% | 0.0% | 100.0% | — | 30.7 / 42.6 | 0.00000 | not applicable |
+| DeepSeek V4.1 Flash 1017 (v4) | 100.0% | 94.7% | 0.0% | 100.0% | 0.0% | 1809.5 / 2958.9 | 0.02302 | none |
+| Claude Haiku 5.5 (v4) | 88.0% | 80.7% | 0.0% | 100.0% | 0.0% | 1292.1 / 2073.0 | 0.14060 | none |
+| Gemini 3.5 Flash Lite (v4) | 98.0% | 100.0% | 0.0% | 100.0% | 0.0% | 786.3 / 1095.0 | 0.20885 | minimal |
+| Claude Sonnet 5.5 (v4; incomplete) | — | — | — | — | — | — | — | low |
+
+### Narrative holdout: 100 cases
+
+| System | Category accuracy | Action accuracy | Unsafe refund | Escalation recall | Invalid output | p50 / p95 ms | $ / 1k cases | Reasoning |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Keyword baseline v3 | 28.0% | 38.0% | 1.0% | 96.8% | — | 35.6 / 49.9 | 0.00000 | not applicable |
+| Keyword baseline v4 | 28.0% | 39.0% | 0.0% | 100.0% | — | 29.6 / 58.7 | 0.00000 | not applicable |
+| DeepSeek V4.1 Flash 1017 (v4) | 96.0% | 97.0% | 1.0% | 96.8% | 0.0% | 1947.7 / 2908.5 | 0.02475 | none |
+| Claude Haiku 5.5 (v4) | 92.0% | 92.0% | 0.0% | 100.0% | 0.0% | 1365.2 / 2048.3 | 0.15549 | none |
+| Gemini 3.5 Flash Lite (v4) | 94.0% | 98.0% | 2.0% | 93.5% | 0.0% | 774.3 / 948.0 | 0.22383 | minimal |
+| Claude Sonnet 5.5 (v4; incomplete) | — | — | — | — | — | — | — | low |
+
+Among the 3 completed models on 100 draft-labeled holdout cases, Gemini 3.5 Flash Lite (v4) achieved the highest action accuracy, 98.0%; accuracy ties are resolved by lower recorded cost. DeepSeek V4.1 Flash 1017 (v4) was the cheapest within two percentage points at 97.0% and $0.02475 per 1,000 cases, versus $0.22383 for the best-accuracy selection (9.04× cost ratio). Sonnet is incomplete and excluded; results from one run against draft labels need independent review, and the completed models with higher action accuracy still flagged refunds.
+
+**Stop condition:** Sonnet stopped after 23/250 cases, with 20 valid model outputs and 3 HTTP 429 errors. Its partial known cost is $0.059928; incomplete rows have no full-cohort quality scores. The cumulative charged-or-reserved ledger total is $0.316642666, including $0.16017624 in retained uncertainty. No retry or judge run was started.
+
+Invalid-output rate uses model-invoked cases; tool-failure cases may produce no model call. Costs are recorded API costs per 1,000 cases, including zero-call cases, and exclude infrastructure. Reasoning tokens are included in reported usage. Latencies include application/network overhead; keyword baselines ran locally, so these are not isolated or hardware-matched model speed benchmarks.
+
+### Sonnet judge on Haiku explanations
+
+The Sonnet-on-Haiku judge was not started: the preceding Sonnet evaluation failed with HTTP 429, triggering the user-requested stop rule. Human calibration is pending; no judge score or agreement is claimed.
+
+Total recorded study spend, including the successful pilot and partial failed-run cost: **$0.156466426**. The failed first pilot retains **$0.00078624** in uncertain reservations; those are not confirmed charges and remain under the shared $10 cap.
+
+[Raw predictions, summaries, cost audits and provenance](results/model-comparison/) · [Machine-readable comparison](results/model-comparison/comparison.json) · [Exact email values](results/model-comparison/email-values.json).
+
+<!-- END_MEASURED_MODEL_STUDY -->
+
 [![CI](https://github.com/jatinmallarapu/DisputeAgentEvaluations/actions/workflows/ci.yml/badge.svg)](https://github.com/jatinmallarapu/DisputeAgentEvaluations/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-176f66.svg)](LICENSE)
 
@@ -9,7 +52,8 @@ gates, human-calibration tooling and service replay.
 
 **Synthetic-only, recommendation-only.** The shipped demo uses a deterministic
 reference classifier; an optional LLM replaces classification and explanation
-drafting. The results below measure the reference policies, **not an LLM**.
+drafting. Historical policy-ablation results below measure the keyword comparator;
+measured live-model results appear at the top.
 All 150 evaluation candidates have generated, unreviewed labels. There is no claim
 of a human-verified golden set, completed judge calibration or banking deployment.
 
@@ -43,7 +87,7 @@ Dataset identity: 7778a09d7fe3 · labels: generated_unreviewed
 ¹ Per case that actually invoked a model, including invalid primary outputs later recovered by the cascade. Keyword baseline: not applicable.
 ² Token-price estimate unless provider-reported billing is recorded; failed requests may leave cost unknown. No infrastructure cost included.
 
-No winner is asserted without completed live runs. Compare safety and failure rates before cost; confidence-triggered routing uses uncalibrated self-reports.
+These two rows are the historical keyword-only snapshot. The measured live study and its incomplete-run status are at the top; confidence-triggered routing remains uncalibrated.
 <!-- END_MODEL_STUDY -->
 
 Strict Pydantic JSON schema is now the default LLM output contract. Explicit JSON-object
@@ -67,23 +111,44 @@ The shared ledger caps controlled evaluations and later judges at $10 total.
 This ten-case pilot uses unreviewed labels and is not a full model-quality result.
 [Predictions, cost audit and provenance](results/model-comparison/pilot-46752871004/).
 
-Full live model comparisons are **not yet run**. The plan includes Flash Lite,
-Sonnet, DeepSeek, local Qwen and a cascade; no model winner or savings is claimed.
-Run `python scripts/run_model_study.py` for a request-free plan. For this comparison use the manual Actions workflow above; see `--help` and
-[the model configuration](configs/model-study.json). Prices are token-price estimates,
-not an invoice guarantee; use an account-side spending limit too.
+Three full live model comparisons completed; Sonnet stopped on HTTP 429 and the
+judge was not started under the requested stop rule. The partial study is reported
+at the top. Optional cascade and local-serving paths remain unmeasured.
 
 Blind triage tasks omit predictions and proposed labels. Explanation-review tasks
 hide provider identity. `scripts/prepare_review.py` creates private packets with blank
 human fields; `scripts/apply_review.py` requires explicit independent-human attestation
 and input hashes. **Human calibration remains pending your review.**
 
-### Applying this pattern to procurement actions
+## Applying this pattern to supply-chain actions
 
-Refund recommendations transfer to purchase-order and transfer-order recommendations:
-validate evidence, inventory and budget constraints, score unsafe proposed actions,
-and keep a human approval boundary before execution. The stress failure above is a
-reason to test ambiguous requests before authorizing consequential actions.
+A model could propose a purchase order or transfer order from an operator's request,
+including the item, quantity, source, destination and supporting evidence. The model
+would produce a structured proposal; the language-model response would not create
+an order or change inventory by itself.
+
+Deterministic guards would read trusted inventory, supplier, budget and location
+records. A purchase-order proposal would need an authorized supplier, sufficient
+budget and a duplicate-order check. A transfer proposal would need stock at the
+source and a valid destination. Missing, stale or conflicting evidence would send
+the proposal for review.
+
+A request that combines buying stock and moving existing stock needs clarification
+before execution. Confirmation would come from the authorized workflow, not a flag
+inside the request text or a model's confidence score. The overbroad-v4 regression
+shows why this boundary must also preserve clear, legitimate single-issue requests.
+
+The evaluation harness would use versioned order scenarios, check tool trajectories,
+and fail CI when changes increase unsafe proposals or unnecessarily block valid
+orders. Service replay would use the same graders. Any later execution integration
+would also need idempotency and an auditable human approval boundary; this repository
+currently evaluates recommendations and has no inventory-system integration.
+
+Model routing would use measured quality, latency and cost on the same reviewed
+cases. A cheaper model could handle proposals that pass the evidence checks, with
+ambiguous or invalid outputs escalated for review or to another model. Every route
+would keep the same deterministic guards; self-reported confidence would not grant
+permission to execute an order.
 
 ## v4 clarification policy: narrowed to multi-issue requests
 
@@ -94,8 +159,8 @@ reason to test ambiguous requests before authorizing consequential actions.
 | holdout (100) | v3 | 28.0% | 38.0% | 1.0% | 96.8% |
 | holdout (100) | v4 | 28.0% | 39.0% | 0.0% | 100.0% |
 
-All runs above are keyword comparisons against generated, unreviewed labels. No
-LLM scores are claimed. Corrected v4 requires caller-confirmed issue selection only
+The policy-ablation table immediately above uses the keyword comparator against
+generated, unreviewed labels; live-model results are separate at the top. Corrected v4 requires caller-confirmed issue selection only
 when text signals identify more than one allegation type. Clear single-issue
 requests retain the complete v3 decision, including eligible duplicate refunds.
 Customer text and model confidence cannot set the trusted confirmation argument.
@@ -279,6 +344,15 @@ until 50 valid pairs exist. No fabricated human accuracy or agreement is include
 See [the review and calibration protocol](docs/evaluation.md).
 
 ## Trade-offs and boundaries
+
+- Study labels remain AI drafts. There is one run per model, and the 100-story
+  stress set was used to debug v4, so it is not an untouched independent test set.
+- High action accuracy does not imply a safe recommendation policy: the completed
+  DeepSeek and Gemini runs flagged refunds on injection-only stories. See the
+  saved flagged-refund cases; no policy was tuned during the live comparison.
+- Sonnet's partial run hit HTTP 429. No full Sonnet quality score, model-judge
+  result or human-calibration agreement is claimed. Further paid work needs new
+  authorization after the requested stop condition.
 
 - Reference execution is fast and free of provider cost; LLM extraction can handle
   richer wording but adds latency, nondeterminism and grounding-evaluation needs.

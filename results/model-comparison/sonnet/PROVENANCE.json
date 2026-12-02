@@ -1,0 +1,12 @@
+{
+  "run_id": 46782133444,
+  "run_url": "https://github.com/jatinmallarapu/DisputeAgentEvaluations/actions/runs/46782133444",
+  "source_commit": "0f9c6d83cf088a4bf9a1601f4c843b0490885e8d",
+  "artifact_id": 15558115538,
+  "artifact_name": "model-comparison-46782133444-1",
+  "artifact_sha256": "2b731946616467b07ab944b37bc4e3fbec6d3e1bdb69777b35ce3e04a4f1a924",
+  "model": "anthropic/claude-sonnet-5.5",
+  "variant": "v4",
+  "label_status": "generated_unreviewed",
+  "status": "failed_incomplete"
+}\n

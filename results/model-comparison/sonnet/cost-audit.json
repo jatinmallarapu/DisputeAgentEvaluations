@@ -1,0 +1,18 @@
+{
+  "projected_usd": 3.0,
+  "recorded_known_cost_usd": 0.059928,
+  "unknown_cost_attempts": 3,
+  "processed_cases": 23,
+  "successful_model_outputs": 20,
+  "failure_kinds": [
+    "HTTPStatusError"
+  ],
+  "http_status_codes": [
+    200,
+    429
+  ],
+  "model_requests": 23,
+  "complete": false,
+  "ratio_to_projection": null,
+  "next_step": "Inspect this pilot and cumulative spend before manually launching another run"
+}

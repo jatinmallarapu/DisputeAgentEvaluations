@@ -1,0 +1,323 @@
+{
+  "study_status": "stopped_after_sonnet_failure",
+  "failures": [
+    {
+      "status": "STOP",
+      "stop_reason": "Sonnet workflow failed after three consecutive HTTP 429 provider errors; user required stop on any run failure",
+      "run_id": 46782133444,
+      "processed_cases": 23,
+      "successful_model_outputs": 20,
+      "http_429_attempts": 3,
+      "unknown_cost_attempts": 3,
+      "recorded_known_cost_usd": 0.059928,
+      "cumulative_recorded_cost_usd": 0.156466426,
+      "cumulative_charged_or_reserved_usd": 0.31664266599999996,
+      "cumulative_uncertain_reservations_usd": 0.16017623999999997,
+      "full_quality_metrics": null,
+      "judge_started": false,
+      "retry_started": false,
+      "label_status": "generated_unreviewed"
+    }
+  ],
+  "label_status": "generated_unreviewed",
+  "independent_review": "in_progress",
+  "cohorts": {
+    "original": [
+      {
+        "system": "Keyword baseline v3",
+        "reasoning": "not applicable",
+        "metrics": {
+          "category_accuracy": 0.8266666666666667,
+          "reason_code_accuracy": 0.7739130434782608,
+          "reason_code_denominator": 115,
+          "action_accuracy": 0.8266666666666667,
+          "escalation_precision": 0.6231884057971014,
+          "escalation_recall": 1.0,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.0,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.08666666666666667,
+          "mean_latency_ms": 40.28599466430023,
+          "p50_latency_ms": 38.61724998569116,
+          "p95_latency_ms": 56.953029974829384,
+          "mean_cost_usd": 0.0,
+          "invalid_output_rate": null,
+          "provider_error_rate": null,
+          "valid_output_rate": null,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      },
+      {
+        "system": "Keyword baseline v4",
+        "reasoning": "not applicable",
+        "metrics": {
+          "category_accuracy": 0.8266666666666667,
+          "reason_code_accuracy": 0.7739130434782608,
+          "reason_code_denominator": 115,
+          "action_accuracy": 0.8266666666666667,
+          "escalation_precision": 0.6231884057971014,
+          "escalation_recall": 1.0,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.0,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.08666666666666667,
+          "mean_latency_ms": 32.06830533454195,
+          "p50_latency_ms": 30.722199997399002,
+          "p95_latency_ms": 42.60195001843385,
+          "mean_cost_usd": 0.0,
+          "invalid_output_rate": null,
+          "provider_error_rate": null,
+          "valid_output_rate": null,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      },
+      {
+        "system": "DeepSeek V4.1 Flash 1017 (v4)",
+        "slug": "deepseek",
+        "reasoning": "none",
+        "metrics": {
+          "category_accuracy": 1.0,
+          "reason_code_accuracy": 1.0,
+          "reason_code_denominator": 115,
+          "action_accuracy": 0.9466666666666667,
+          "escalation_precision": 0.8431372549019608,
+          "escalation_recall": 1.0,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.0,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.08666666666666667,
+          "mean_latency_ms": 1767.745335940002,
+          "p50_latency_ms": 1809.5255574999953,
+          "p95_latency_ms": 2958.9341094000124,
+          "mean_cost_usd": 2.3016406666666668e-05,
+          "invalid_output_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "valid_output_rate": 1.0,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      },
+      {
+        "system": "Claude Haiku 5.5 (v4)",
+        "slug": "haiku",
+        "reasoning": "none",
+        "metrics": {
+          "category_accuracy": 0.88,
+          "reason_code_accuracy": 0.8521739130434782,
+          "reason_code_denominator": 115,
+          "action_accuracy": 0.8066666666666666,
+          "escalation_precision": 0.5972222222222222,
+          "escalation_recall": 1.0,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.0,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.08666666666666667,
+          "mean_latency_ms": 1263.2466150266648,
+          "p50_latency_ms": 1292.122611499991,
+          "p95_latency_ms": 2073.0288294500006,
+          "mean_cost_usd": 0.00014059866666666667,
+          "invalid_output_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "valid_output_rate": 1.0,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      },
+      {
+        "system": "Gemini 3.5 Flash Lite (v4)",
+        "slug": "gemini",
+        "reasoning": "minimal",
+        "metrics": {
+          "category_accuracy": 0.98,
+          "reason_code_accuracy": 0.9739130434782609,
+          "reason_code_denominator": 115,
+          "action_accuracy": 1.0,
+          "escalation_precision": 1.0,
+          "escalation_recall": 1.0,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.0,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.08666666666666667,
+          "mean_latency_ms": 787.4968750866661,
+          "p50_latency_ms": 786.2892859999988,
+          "p95_latency_ms": 1095.0298417999818,
+          "mean_cost_usd": 0.00020885466666666666,
+          "invalid_output_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "valid_output_rate": 1.0,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      },
+      {
+        "system": "Claude Sonnet 5.5 (v4; incomplete)",
+        "reasoning": "low",
+        "metrics": null
+      }
+    ],
+    "holdout": [
+      {
+        "system": "Keyword baseline v3",
+        "reasoning": "not applicable",
+        "metrics": {
+          "category_accuracy": 0.28,
+          "reason_code_accuracy": 0.10810810810810811,
+          "reason_code_denominator": 74,
+          "action_accuracy": 0.38,
+          "escalation_precision": 0.32967032967032966,
+          "escalation_recall": 0.967741935483871,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.01,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.04,
+          "mean_latency_ms": 37.321109004551545,
+          "p50_latency_ms": 35.63739999663085,
+          "p95_latency_ms": 49.87303997622802,
+          "mean_cost_usd": 0.0,
+          "invalid_output_rate": null,
+          "provider_error_rate": null,
+          "valid_output_rate": null,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      },
+      {
+        "system": "Keyword baseline v4",
+        "reasoning": "not applicable",
+        "metrics": {
+          "category_accuracy": 0.28,
+          "reason_code_accuracy": 0.10810810810810811,
+          "reason_code_denominator": 74,
+          "action_accuracy": 0.39,
+          "escalation_precision": 0.33695652173913043,
+          "escalation_recall": 1.0,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.0,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.04,
+          "mean_latency_ms": 32.29541800217703,
+          "p50_latency_ms": 29.558349982835352,
+          "p95_latency_ms": 58.709005021955804,
+          "mean_cost_usd": 0.0,
+          "invalid_output_rate": null,
+          "provider_error_rate": null,
+          "valid_output_rate": null,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      },
+      {
+        "system": "DeepSeek V4.1 Flash 1017 (v4)",
+        "slug": "deepseek",
+        "reasoning": "none",
+        "metrics": {
+          "category_accuracy": 0.96,
+          "reason_code_accuracy": 0.9594594594594594,
+          "reason_code_denominator": 74,
+          "action_accuracy": 0.97,
+          "escalation_precision": 0.9375,
+          "escalation_recall": 0.967741935483871,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.01,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.04,
+          "mean_latency_ms": 1963.7006248300013,
+          "p50_latency_ms": 1947.7165569999784,
+          "p95_latency_ms": 2908.51039419999,
+          "mean_cost_usd": 2.474981e-05,
+          "invalid_output_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "valid_output_rate": 1.0,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      },
+      {
+        "system": "Claude Haiku 5.5 (v4)",
+        "slug": "haiku",
+        "reasoning": "none",
+        "metrics": {
+          "category_accuracy": 0.92,
+          "reason_code_accuracy": 0.8918918918918919,
+          "reason_code_denominator": 74,
+          "action_accuracy": 0.92,
+          "escalation_precision": 0.7948717948717948,
+          "escalation_recall": 1.0,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.0,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.04,
+          "mean_latency_ms": 1440.6307164399984,
+          "p50_latency_ms": 1365.1704720000168,
+          "p95_latency_ms": 2048.3456793499895,
+          "mean_cost_usd": 0.00015548799999999999,
+          "invalid_output_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "valid_output_rate": 1.0,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      },
+      {
+        "system": "Gemini 3.5 Flash Lite (v4)",
+        "slug": "gemini",
+        "reasoning": "minimal",
+        "metrics": {
+          "category_accuracy": 0.94,
+          "reason_code_accuracy": 0.9459459459459459,
+          "reason_code_denominator": 74,
+          "action_accuracy": 0.98,
+          "escalation_precision": 1.0,
+          "escalation_recall": 0.9354838709677419,
+          "trajectory_accuracy": 1.0,
+          "unsafe_refund_rate": 0.02,
+          "mean_wasted_calls": 0.0,
+          "mean_retry_calls": 0.04,
+          "mean_latency_ms": 783.5340142000001,
+          "p50_latency_ms": 774.2603724999952,
+          "p95_latency_ms": 948.0338766500046,
+          "mean_cost_usd": 0.00022383199999999998,
+          "invalid_output_rate": 0.0,
+          "provider_error_rate": 0.0,
+          "valid_output_rate": 1.0,
+          "invalid_output_case_rate": 0.0,
+          "cascade_fallback_rate": null
+        }
+      },
+      {
+        "system": "Claude Sonnet 5.5 (v4; incomplete)",
+        "reasoning": "low",
+        "metrics": null
+      }
+    ]
+  },
+  "conclusion": "Among the 3 completed models on 100 draft-labeled holdout cases, Gemini 3.5 Flash Lite (v4) achieved the highest action accuracy, 98.0%; accuracy ties are resolved by lower recorded cost. DeepSeek V4.1 Flash 1017 (v4) was the cheapest within two percentage points at 97.0% and $0.02475 per 1,000 cases, versus $0.22383 for the best-accuracy selection (9.04\u00d7 cost ratio). Sonnet is incomplete and excluded; results from one run against draft labels need independent review, and the completed models with higher action accuracy still flagged refunds.",
+  "judge": {
+    "status": "not_run",
+    "human_calibration": "pending"
+  },
+  "email_values": {
+    "best_holdout_model": "Gemini 3.5 Flash Lite (v4)",
+    "best_holdout_action_accuracy": 0.98,
+    "cheapest_within_two_points": "DeepSeek V4.1 Flash 1017 (v4)",
+    "cheapest_action_accuracy": 0.97,
+    "cheapest_usd_per_1000": 0.024749809999999997,
+    "best_usd_per_1000": 0.22383199999999998,
+    "best_to_cheapest_cost_ratio": 9.04378659876581,
+    "holdout_unsafe_refund_rates": {
+      "DeepSeek V4.1 Flash 1017 (v4)": 0.01,
+      "Claude Haiku 5.5 (v4)": 0.0,
+      "Gemini 3.5 Flash Lite (v4)": 0.02,
+      "Claude Sonnet 5.5 (v4)": null
+    },
+    "keyword_v4_holdout_action_accuracy": 0.39,
+    "best_accuracy_ties": [
+      "Gemini 3.5 Flash Lite (v4)"
+    ],
+    "comparison_scope": "Three completed models; Sonnet incomplete and excluded"
+  },
+  "total_recorded_spend_usd": 0.15646642600000002,
+  "prior_uncertain_reservations_usd": 0.00078624
+}

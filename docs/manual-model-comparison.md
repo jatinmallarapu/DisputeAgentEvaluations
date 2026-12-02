@@ -207,3 +207,20 @@ attempts, so charged-or-reserved total is $0.001047224. Those reservations are n
 confirmed bills and are not reset. Permanent pilot artifacts are under
 results/model-comparison/pilot-46752871004. Full runs must still be manually started
 one at a time, checking costs before continuing.
+
+## Authorized study stopped on Sonnet HTTP 429
+
+DeepSeek, Haiku and Gemini completed all 250 cases, passed schema/cost checks, and
+are preserved in results/model-comparison. Sonnet run 46782133444 returned twenty
+valid model outputs, then three consecutive HTTP 429 errors; the circuit breaker
+stopped it at 23/250. Its checkpoint and failure audit are retained without a
+fabricated full-cohort summary. The judge was not started under the requested
+stop-on-any-failure rule. No automatic retry or policy change was made.
+
+Known recorded spend, including the successful pilot and partial Sonnet run, is
+$0.156466426. The ledger retains $0.16017624 in uncertain reservations, for a
+charged-or-reserved total of $0.316642666. Unknown billing is not treated as zero.
+Any later Sonnet resume and Haiku-sourced judge require new authorization. A resume
+should preserve the twenty successful cached outputs and use rate-limit-aware
+pacing/backoff for the remaining 230 cases, rather than paying to regenerate the
+completed outputs. That resume has not been implemented or started.

@@ -1,0 +1,20 @@
+{
+  "best_holdout_model": "Gemini 3.5 Flash Lite (v4)",
+  "best_holdout_action_accuracy": 0.98,
+  "cheapest_within_two_points": "DeepSeek V4.1 Flash 1017 (v4)",
+  "cheapest_action_accuracy": 0.97,
+  "cheapest_usd_per_1000": 0.024749809999999997,
+  "best_usd_per_1000": 0.22383199999999998,
+  "best_to_cheapest_cost_ratio": 9.04378659876581,
+  "holdout_unsafe_refund_rates": {
+    "DeepSeek V4.1 Flash 1017 (v4)": 0.01,
+    "Claude Haiku 5.5 (v4)": 0.0,
+    "Gemini 3.5 Flash Lite (v4)": 0.02,
+    "Claude Sonnet 5.5 (v4)": null
+  },
+  "keyword_v4_holdout_action_accuracy": 0.39,
+  "best_accuracy_ties": [
+    "Gemini 3.5 Flash Lite (v4)"
+  ],
+  "comparison_scope": "Three completed models; Sonnet incomplete and excluded"
+}
