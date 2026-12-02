@@ -119,10 +119,11 @@
       "kind": "allocation",
       "model": "run-envelope",
       "reserved": 1.4,
-      "charged": null,
-      "request_count": 0,
+      "charged": 0.0537114,
+      "request_count": 234,
       "uncertain_requests": 0,
-      "run_id": "46781203439"
+      "run_id": "46781203439",
+      "settlement_basis": "Actual known charges plus retained local reservations"
     }
   ]
 }
