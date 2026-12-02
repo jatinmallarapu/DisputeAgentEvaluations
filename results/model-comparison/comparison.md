@@ -30,7 +30,7 @@ On this draft-labeled holdout, Gemini 3.5 Flash Lite was most accurate at 98%, b
 
 Sonnet was stopped after 23/250 cases: 20 valid outputs followed by 3 HTTP 429 failures. Its partial known cost was $0.0599, with no full-cohort quality score. The attempted resume did not restore cached responses; all 20 successful outputs in this partial artifact were newly requested. The partial Sonnet cost is included in the total known-spend figure below. The judge was not run.
 
-The Sonnet judge on Haiku explanations is pending; no judge run, score, or agreement is claimed. Human calibration also awaits independent review.
+The Sonnet-on-Haiku judge remains pending after the Sonnet evaluation stopped on HTTP 429. No judge run, score, or agreement is claimed. Human calibration also remains pending independent review.
 
 Invalid-output rate uses model-invoked cases; tool-failure cases may produce no model call. Costs are recorded API costs per 1,000 cases, including zero-call cases, and exclude infrastructure. Reasoning tokens are included in reported usage. Latencies include application/network overhead; keyword baselines ran locally, so these are not isolated or hardware-matched model speed benchmarks.
 

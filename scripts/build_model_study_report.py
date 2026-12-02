@@ -232,7 +232,8 @@ def build(root, out, allow_partial=False):
         + table(cohorts["original"])
         + "\n\n### Study notes\n\n"
         + failure_text
-        + "The Sonnet judge on Haiku explanations is pending; no judge run, score, or agreement is claimed. Human calibration also awaits independent review.\n\n"
+        + judge_text
+        + "\n\n"
         "Invalid-output rate uses model-invoked cases; tool-failure cases may produce no model call. Costs are recorded API costs per 1,000 cases, including zero-call cases, and exclude infrastructure. Reasoning tokens are included in reported usage. Latencies include application/network overhead; keyword baselines ran locally, so these are not isolated or hardware-matched model speed benchmarks.\n\n"
         f"Total known study spend: **${recorded:.4f}**. Total charged-or-reserved: **${data['total_charged_or_reserved_usd']:.4f}**, including **${data['total_uncertain_reservations_usd']:.4f}** in uncertain reservations; that uncertain amount is not a confirmed provider charge. The Sonnet partial cost is included in known spend. Totals remain under the shared $10 cap.\n\n"
         "[Raw predictions, summaries, cost audits and provenance](results/model-comparison/) · [Machine-readable comparison](results/model-comparison/comparison.json) · [Exact email values](results/model-comparison/email-values.json).\n\n"
